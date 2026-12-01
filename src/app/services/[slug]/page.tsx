@@ -15,8 +15,9 @@ import {
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { SITE } from "@/config/site";
-import { SERVICES_DATA, getServiceBySlug } from "@/data/servicesData";
-import { TWELVE_SERVICES } from "@/data/homeServices12";
+import { connectMongo } from "@/lib/mongodb";
+import ServiceItem from "@/models/ServiceItem";
+import { getServiceBySlug } from "@/data/servicesData";
 import {
   CLEANING_PROCESS,
   WHY_CHOOSE_US,
@@ -48,50 +49,61 @@ interface ResolvedService {
   faqs: { question: string; answer: string }[];
 }
 
-function resolveService(slug: string): ResolvedService | null {
-  const matchedCard = TWELVE_SERVICES.find(
-    (item) => item.slug.replace(/^\/services\//, "") === slug
-  );
-  const existing = getServiceBySlug(slug);
+function normalizeSlug(raw: string): string {
+  return raw.replace(/^\/services\//, "").replace(/^\/+/, "");
+}
 
-  if (existing) {
-    return {
-      ...existing,
-      image: matchedCard?.image || "/service1.png",
-      imageAlt:
-        matchedCard?.imageAlt || `${existing.title} by ${SITE.name} Mumbai`,
-    };
-  }
+async function resolveService(slug: string): Promise<ResolvedService | null> {
+  const cleanSlug = normalizeSlug(slug);
+  await connectMongo();
 
-  if (!matchedCard) return null;
+  const dbDoc = await ServiceItem.findOne({
+    isActive: true,
+    $or: [{ slug: cleanSlug }, { slug: `/services/${cleanSlug}` }],
+  }).lean();
+
+  if (!dbDoc) return null;
+
+  const existing = getServiceBySlug(cleanSlug);
+  const dbHighlights = Array.isArray(dbDoc.highlights) ? dbDoc.highlights : [];
+  const priceText = dbDoc.price || "Starts ₹999";
 
   return {
-    slug,
-    title: `${matchedCard.title} in Mumbai, Thane & Navi Mumbai`,
-    shortTitle: matchedCard.title,
-    metaTitle: `${matchedCard.title} in Mumbai | ${SITE.name}`,
-    metaDescription: `${matchedCard.summary} Book police-verified in-house crew across Mumbai, Thane, Navi Mumbai & Pune. ${matchedCard.price}.`,
-    heroSummary: matchedCard.summary,
-    quickAnswer: `${SITE.name}'s ${matchedCard.title.toLowerCase()} includes commercial-grade machinery, eco-friendly non-toxic chemicals, and police-verified in-house cleaners across Mumbai, Thane, Navi Mumbai, and Pune. ${matchedCard.summary}`,
-    startingPrice: matchedCard.price.replace(/^Starts\s*/i, ""),
-    image: matchedCard.image,
-    imageAlt: matchedCard.imageAlt,
-    inclusions: [
-      ...matchedCard.highlights,
-      "Commercial-grade scrubbing and HEPA vacuum equipment",
-      "100% biodegradable, child- and pet-safe cleaning agents",
-      "Supervisor room-by-room quality inspection before checkout",
-    ],
-    exclusions: [
+    slug: cleanSlug,
+    title: `${dbDoc.title} in Mumbai, Thane & Navi Mumbai`,
+    shortTitle: dbDoc.title,
+    metaTitle: `${dbDoc.title} in Mumbai | ${SITE.name}`,
+    metaDescription: `${dbDoc.summary} Book police-verified in-house crew across Mumbai, Thane, Navi Mumbai & Pune. ${priceText}.`,
+    heroSummary: dbDoc.summary,
+    quickAnswer:
+      existing?.quickAnswer ||
+      `${SITE.name}'s ${dbDoc.title.toLowerCase()} includes commercial-grade machinery, eco-friendly non-toxic chemicals, and police-verified in-house cleaners across Mumbai, Thane, Navi Mumbai, and Pune. ${dbDoc.summary}`,
+    startingPrice: priceText.replace(/^Starts\s*/i, ""),
+    image: dbDoc.image || "/service1.png",
+    imageAlt: dbDoc.imageAlt || `${dbDoc.title} by ${SITE.name} Mumbai`,
+    inclusions:
+      dbHighlights.length > 0
+        ? [
+            ...dbHighlights,
+            "Commercial-grade scrubbing and HEPA vacuum equipment",
+            "100% biodegradable, child- and pet-safe cleaning agents",
+            "Supervisor room-by-room quality inspection before checkout",
+          ]
+        : existing?.inclusions || [
+            "Commercial-grade scrubbing and HEPA vacuum equipment",
+            "100% biodegradable, child- and pet-safe cleaning agents",
+            "Supervisor room-by-room quality inspection before checkout",
+          ],
+    exclusions: existing?.exclusions || [
       "Heavy structural repairs, plumbing, or electrical fixture work",
       "Moving heavy loaded almirahs or fragile antiques without supervision",
       "Permanent chemical burns or deeply etched stone damage",
     ],
-    pricing: [
+    pricing: existing?.pricing || [
       {
-        option: `Standard ${matchedCard.title}`,
+        option: `Standard ${dbDoc.title}`,
         duration: "2–4 Hours",
-        price: matchedCard.price,
+        price: priceText,
       },
       {
         option: "Deep Combo Package (2 BHK / Medium)",
@@ -104,14 +116,14 @@ function resolveService(slug: string): ResolvedService | null {
         price: "On Inspection",
       },
     ],
-    faqs: [
+    faqs: existing?.faqs || [
       {
-        question: `What is included in ${matchedCard.title}?`,
-        answer: `${matchedCard.summary} Our team brings all commercial machines, microfiber tools, and eco-safe chemicals.`,
+        question: `What is included in ${dbDoc.title}?`,
+        answer: `${dbDoc.summary} Our team brings all commercial machines, microfiber tools, and eco-safe chemicals.`,
       },
       {
-        question: `How much does ${matchedCard.title} cost in Mumbai?`,
-        answer: `Pricing for ${matchedCard.title} ${matchedCard.price.toLowerCase()}, depending on property size and condition. Final rates are confirmed upfront with zero hidden charges.`,
+        question: `How much does ${dbDoc.title} cost in Mumbai?`,
+        answer: `Pricing for ${dbDoc.title} ${priceText.toLowerCase()}, depending on property size and condition. Final rates are confirmed upfront with zero hidden charges.`,
       },
       {
         question: "Are the cleaning chemicals safe for kids and pets?",
@@ -127,19 +139,11 @@ function resolveService(slug: string): ResolvedService | null {
   };
 }
 
-export async function generateStaticParams() {
-  const slugs = new Set<string>([
-    ...SERVICES_DATA.map((s) => s.slug),
-    ...TWELVE_SERVICES.map((s) => s.slug.replace(/^\/services\//, "")),
-  ]);
-  return Array.from(slugs).map((slug) => ({ slug }));
-}
-
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const service = resolveService(slug);
+  const service = await resolveService(slug);
   if (!service) return { title: "Service Not Found" };
 
   return {
@@ -166,17 +170,29 @@ export async function generateMetadata({
 
 export default async function ServiceDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const service = resolveService(slug);
+  const service = await resolveService(slug);
   if (!service) notFound();
 
-  const activeFaqs = await getScopedFaqs({
-    scope: "service",
-    slug,
-  });
+  const [scopedFaqs, allDbServices] = await Promise.all([
+    getScopedFaqs({
+      scope: "service",
+      slug: service.slug,
+    }),
+    ServiceItem.find({ isActive: true })
+      .sort({ order: 1, createdAt: -1 })
+      .lean(),
+  ]);
 
-  const relatedServices = TWELVE_SERVICES.filter(
-    (s) => s.slug.replace(/^\/services\//, "") !== service.slug
-  ).slice(0, 5);
+  const activeFaqs = scopedFaqs.length > 0 ? scopedFaqs : service.faqs;
+
+  const relatedServices = allDbServices
+    .map((s) => ({
+      title: s.title,
+      slug: s.slug.startsWith("/services/") ? s.slug : `/services/${s.slug}`,
+      cleanSlug: normalizeSlug(s.slug),
+    }))
+    .filter((s) => s.cleanSlug !== service.slug)
+    .slice(0, 5);
 
   const serviceSchema = {
     "@context": "https://schema.org",
@@ -663,27 +679,29 @@ export default async function ServiceDetailPage({ params }: PageProps) {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs">
-              <h3 className="text-base font-extrabold text-brand-navy">
-                Related Cleaning Services
-              </h3>
-              <ul className="mt-4 space-y-2.5 text-sm">
-                {relatedServices.map((rel) => (
-                  <li key={rel.slug}>
-                    <Link
-                      href={rel.slug}
-                      className="flex items-center justify-between rounded-lg border border-neutral-100 px-3 py-2.5 font-semibold text-neutral-700 hover:border-brand-primary/40 hover:bg-brand-light/40 hover:text-brand-navy transition-colors"
-                    >
-                      <span>{rel.title}</span>
-                      <FiArrowRight
-                        className="h-3.5 w-3.5 shrink-0 text-brand-primary"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {relatedServices.length > 0 && (
+              <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs">
+                <h3 className="text-base font-extrabold text-brand-navy">
+                  Related Cleaning Services
+                </h3>
+                <ul className="mt-4 space-y-2.5 text-sm">
+                  {relatedServices.map((rel) => (
+                    <li key={rel.slug}>
+                      <Link
+                        href={rel.slug}
+                        className="flex items-center justify-between rounded-lg border border-neutral-100 px-3 py-2.5 font-semibold text-neutral-700 hover:border-brand-primary/40 hover:bg-brand-light/40 hover:text-brand-navy transition-colors"
+                      >
+                        <span>{rel.title}</span>
+                        <FiArrowRight
+                          className="h-3.5 w-3.5 shrink-0 text-brand-primary"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </aside>
       </div>

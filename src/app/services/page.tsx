@@ -18,7 +18,8 @@ import {
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { SITE } from "@/config/site";
-import { TWELVE_SERVICES } from "@/data/homeServices12";
+import { connectMongo } from "@/lib/mongodb";
+import ServiceItem from "@/models/ServiceItem";
 import {
   HOME_STATS,
   PRICING_TABLE,
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
   title:
     "All Housekeeping & Home Deep Cleaning Services in Mumbai | 24housekeeping",
   description:
-    "Explore 12+ professional home deep cleaning, corporate housekeeping, sofa shampooing, kitchen degreasing, bathroom descaling & move-in cleaning services in Mumbai, Thane, Navi Mumbai & Pune.",
+    "Explore professional home deep cleaning, corporate housekeeping, sofa shampooing, kitchen degreasing, bathroom descaling & move-in cleaning services in Mumbai, Thane, Navi Mumbai & Pune.",
   alternates: { canonical: `${SITE.domain}/services` },
   openGraph: {
     title:
@@ -70,10 +71,34 @@ const AVATAR_BG = [
 ];
 
 export default async function ServicesPage() {
-  const adminServiceFaqs = await getScopedFaqs({
-    scope: "service",
-    slug: "all",
-  });
+  await connectMongo();
+
+  const [dbServices, adminServiceFaqs] = await Promise.all([
+    ServiceItem.find({ isActive: true })
+      .sort({ order: 1, createdAt: -1 })
+      .lean(),
+    getScopedFaqs({
+      scope: "service",
+      slug: "all",
+    }),
+  ]);
+
+  const services = dbServices.map((s) => ({
+    id: String(s._id),
+    slug: s.slug.startsWith("/services/") ? s.slug : `/services/${s.slug}`,
+    title: s.title,
+    category: s.category || "Residential",
+    price: s.price,
+    summary: s.summary,
+    image: s.image || "/service1.png",
+    imageAlt: s.imageAlt || `${s.title} by ${SITE.name}`,
+    highlights: Array.isArray(s.highlights) ? s.highlights : [],
+  }));
+
+  const heroImage = services[0]?.image || "/service1.png";
+  const heroImageAlt =
+    services[0]?.imageAlt ||
+    "24housekeeping professional deep cleaning and corporate housekeeping team in Mumbai";
 
   const col1Faqs = [...adminServiceFaqs, ...RESIDENTIAL_BOOKING_FAQS];
   const col2Faqs = PRICING_SAFETY_CORPORATE_FAQS;
@@ -97,8 +122,8 @@ export default async function ServicesPage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "24housekeeping Cleaning & Facility Services in Mumbai",
-    numberOfItems: TWELVE_SERVICES.length,
-    itemListElement: TWELVE_SERVICES.map((service, index) => ({
+    numberOfItems: services.length,
+    itemListElement: services.map((service, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
@@ -167,7 +192,9 @@ export default async function ServicesPage() {
                   className="h-3.5 w-3.5 fill-brand-accent text-brand-accent"
                   aria-hidden="true"
                 />
-                <span>12+ Specialized Cleaning &amp; Facility Services</span>
+                <span>
+                  {services.length} Active Cleaning &amp; Facility Services
+                </span>
               </div>
 
               <h1
@@ -235,10 +262,11 @@ export default async function ServicesPage() {
               <figure className="overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50 shadow-lg">
                 <div className="relative aspect-[16/10] w-full">
                   <Image
-                    src="/service1.png"
-                    alt="24housekeeping professional deep cleaning and corporate housekeeping team in Mumbai"
+                    src={heroImage}
+                    alt={heroImageAlt}
                     fill
                     priority
+                    unoptimized={heroImage.startsWith("http")}
                     fetchPriority="high"
                     quality={85}
                     sizes="(max-width: 1024px) 100vw, 50vw"
@@ -318,7 +346,7 @@ export default async function ServicesPage() {
             id="all-services-heading"
             className="mt-2.5 text-2xl font-extrabold tracking-tight text-brand-navy sm:text-4xl"
           >
-            All 12 Housekeeping &amp; Deep Cleaning Services
+            All {services.length} Housekeeping &amp; Deep Cleaning Services
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 sm:text-base">
             Every package includes commercial-grade machinery, biodegradable
@@ -326,69 +354,78 @@ export default async function ServicesPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {TWELVE_SERVICES.map((service) => (
-            <article
-              key={service.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs transition-all hover:-translate-y-1 hover:border-brand-primary/50 hover:shadow-lg"
-            >
-              <figure className="relative aspect-[16/10] w-full overflow-hidden bg-brand-sky-light">
-                <Image
-                  src={service.image}
-                  alt={service.imageAlt}
-                  fill
-                  unoptimized={service.image.startsWith("http")}
-                  quality={80}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="absolute left-3 top-3 flex items-center gap-2">
-                  <span className="rounded-md bg-brand-navy/90 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
-                    {service.category}
-                  </span>
-                  <span className="rounded-md bg-brand-primary px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
-                    {service.price}
-                  </span>
-                </div>
-              </figure>
+        {services.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-10 text-center text-sm text-neutral-500">
+            No active services found. Add services from{" "}
+            <strong>/admin/services</strong> to display them here.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((service) => (
+              <article
+                key={service.id}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs transition-all hover:-translate-y-1 hover:border-brand-primary/50 hover:shadow-lg"
+              >
+                <figure className="relative aspect-[16/10] w-full overflow-hidden bg-brand-sky-light">
+                  <Image
+                    src={service.image}
+                    alt={service.imageAlt}
+                    fill
+                    unoptimized={service.image.startsWith("http")}
+                    quality={80}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute left-3 top-3 flex items-center gap-2">
+                    <span className="rounded-md bg-brand-navy/90 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+                      {service.category}
+                    </span>
+                    <span className="rounded-md bg-brand-primary px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
+                      {service.price}
+                    </span>
+                  </div>
+                </figure>
 
-              <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                <div>
-                  <h3 className="text-lg font-extrabold text-brand-navy group-hover:text-brand-primary transition-colors">
-                    <Link href={service.slug}>{service.title}</Link>
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-                    {service.summary}
-                  </p>
-                  <ul className="mt-4 space-y-1.5 border-t border-neutral-100 pt-3.5 text-xs font-medium text-neutral-700">
-                    {service.highlights.map((point) => (
-                      <li key={point} className="flex items-start gap-2">
-                        <FiCheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-primary" aria-hidden="true" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                  <div>
+                    <h3 className="text-lg font-extrabold text-brand-navy group-hover:text-brand-primary transition-colors">
+                      <Link href={service.slug}>{service.title}</Link>
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                      {service.summary}
+                    </p>
+                    {service.highlights.length > 0 && (
+                      <ul className="mt-4 space-y-1.5 border-t border-neutral-100 pt-3.5 text-xs font-medium text-neutral-700">
+                        {service.highlights.map((point) => (
+                          <li key={point} className="flex items-start gap-2">
+                            <FiCheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-primary" aria-hidden="true" />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-neutral-100 pt-4">
-                  <Link
-                    href={service.slug}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-navy hover:text-brand-primary transition-colors"
-                  >
-                    <span>View Checklist</span>
-                    <FiArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/contact"
-                    className="rounded-lg bg-brand-light px-3 py-1.5 text-xs font-bold text-brand-primary hover:bg-brand-primary hover:text-white transition-colors"
-                  >
-                    Book Now
-                  </Link>
+                  <div className="mt-5 flex items-center justify-between border-t border-neutral-100 pt-4">
+                    <Link
+                      href={service.slug}
+                      className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-navy hover:text-brand-primary transition-colors"
+                    >
+                      <span>View Checklist</span>
+                      <FiArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                    <Link
+                      href="/contact"
+                      className="rounded-lg bg-brand-light px-3 py-1.5 text-xs font-bold text-brand-primary hover:bg-brand-primary hover:text-white transition-colors"
+                    >
+                      Book Now
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section
