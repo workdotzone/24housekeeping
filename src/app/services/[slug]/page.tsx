@@ -166,7 +166,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   const activeFaqs = await getScopedFaqs({
     scope: "service",
     slug,
-    fallbackFaqs: service.faqs,
+    // fallbackFaqs: service.faqs,
   });
 
   const relatedServices = TWELVE_SERVICES.filter(

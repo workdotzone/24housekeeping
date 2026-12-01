@@ -73,7 +73,7 @@ export default async function ServicesPage() {
   const adminServiceFaqs = await getScopedFaqs({
     scope: "service",
     slug: "all",
-    fallbackFaqs: [],
+    // fallbackFaqs: [],
   });
 
   const col1Faqs = [...adminServiceFaqs, ...RESIDENTIAL_BOOKING_FAQS];

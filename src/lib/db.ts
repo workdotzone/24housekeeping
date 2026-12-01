@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import dbConnect from "@/lib/db";
+import { connectMongo } from "@/lib/mongodb";
 import Service from "@/models/Service";
 import Location from "@/models/Location";
 import Faq from "@/models/Faq";
@@ -11,6 +11,9 @@ import { LOCATIONS_DATA } from "@/data/locationsData";
 import { ALL_FAQS } from "@/data/faqData";
 import { TESTIMONIALS } from "@/data/homeData";
 
+export { connectMongo };
+export default connectMongo;
+
 export const TAGS = {
   services: "services",
   locations: "locations",
@@ -20,11 +23,11 @@ export const TAGS = {
   menus: "menus",
 } as const;
 
-/** Fetch active services from MongoDB (falls back to curated static data if DB is empty) */
+/** Fetch active services from MongoDB */
 export const getServices = unstable_cache(
   async () => {
     try {
-      await dbConnect();
+      await connectMongo();
       const docs = await Service.find({ isActive: true })
         .sort({ order: 1, createdAt: 1 })
         .lean();
@@ -39,7 +42,7 @@ export const getServices = unstable_cache(
           fullContent: d.fullContent,
           image: d.image || "/banner.png",
           imageAlt: d.imageAlt || d.title,
-          metaTitle: d.metaTitle || `${d.title} | 24 Housekeeping`,
+          metaTitle: d.metaTitle || `${d.title} | 24housekeeping`,
           metaDescription: d.metaDescription || d.shortDescription,
           quickAnswer: d.quickAnswer || d.shortDescription,
           keywords: d.keywords || [],
@@ -76,11 +79,11 @@ export async function getServiceBySlugLive(slug: string) {
   return all.find((s) => s.slug === slug) ?? null;
 }
 
-/** Fetch active locations from MongoDB (falls back to static locationsData) */
+/** Fetch active locations from MongoDB */
 export const getLocations = unstable_cache(
   async () => {
     try {
-      await dbConnect();
+      await connectMongo();
       const docs = await Location.find({ isActive: true })
         .sort({ name: 1 })
         .lean();
@@ -93,7 +96,9 @@ export const getLocations = unstable_cache(
           heading: d.heading || `Housekeeping Services in ${d.name}`,
           shortDescription: d.shortDescription,
           detailedContent: d.detailedContent,
-          metaTitle: d.metaTitle || `Housekeeping & Deep Cleaning in ${d.name} | 24 Housekeeping`,
+          metaTitle:
+            d.metaTitle ||
+            `Housekeeping & Deep Cleaning in ${d.name} | 24housekeeping`,
           metaDescription: d.metaDescription || d.shortDescription,
         }));
       }
@@ -120,7 +125,7 @@ export const getLocations = unstable_cache(
 export const getFaqs = unstable_cache(
   async (filter?: { serviceSlug?: string; locationSlug?: string }) => {
     try {
-      await dbConnect();
+      await connectMongo();
       const query: Record<string, unknown> = {};
       if (filter?.serviceSlug) query.serviceSlug = filter.serviceSlug;
       if (filter?.locationSlug) query.locationSlug = filter.locationSlug;
@@ -142,11 +147,11 @@ export const getFaqs = unstable_cache(
   { tags: [TAGS.faqs], revalidate: 3600 }
 );
 
-/** Fetch Testimonials from MongoDB (falls back to homeData TESTIMONIALS) */
+/** Fetch Testimonials from MongoDB */
 export const getTestimonials = unstable_cache(
   async (serviceSlug?: string) => {
     try {
-      await dbConnect();
+      await connectMongo();
       const query = serviceSlug ? { serviceSlug } : {};
       const docs = await Testimonial.find(query).sort({ createdAt: -1 }).lean();
 
@@ -173,7 +178,7 @@ export const getTestimonials = unstable_cache(
 export const getClients = unstable_cache(
   async () => {
     try {
-      await dbConnect();
+      await connectMongo();
       const docs = await Client.find().sort({ createdAt: -1 }).lean();
       return docs.map((d) => ({
         id: String(d._id),
@@ -192,7 +197,7 @@ export const getClients = unstable_cache(
 export const getMenus = unstable_cache(
   async () => {
     try {
-      await dbConnect();
+      await connectMongo();
       const docs = await Menu.find().sort({ createdAt: 1 }).lean();
       return docs.map((d) => ({
         id: String(d._id),
