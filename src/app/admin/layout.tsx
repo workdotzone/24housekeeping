@@ -13,14 +13,14 @@ export default async function AdminRootLayout({
 
   if (!session) {
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-neutral-50">
+      <div className="fixed inset-0 z-[9999] min-h-screen w-full overflow-y-auto bg-neutral-50">
         {children}
       </div>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-neutral-50 lg:flex-row">
+    <div className="fixed inset-0 z-[9999] flex min-h-screen w-full flex-col overflow-y-auto bg-neutral-50 lg:flex-row">
       <AdminSidebar adminName={session.name} adminEmail={session.email} />
       <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
         {children}

@@ -1,6 +1,24 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { connectMongo } from "@/lib/mongodb";
 import Lead from "@/models/Lead";
+import { requireAdmin } from "@/lib/adminAuth";
+
+export async function GET(request: Request) {
+  const authError = await requireAdmin(request);
+  if (authError) return authError;
+
+  try {
+    await connectMongo();
+    const leads = await Lead.find().sort({ createdAt: -1 }).lean();
+    return NextResponse.json({ success: true, leads });
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Failed to load leads." },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -46,6 +64,9 @@ export async function POST(request: Request) {
       status: "new",
     });
 
+    revalidatePath("/admin");
+    revalidatePath("/admin/leads");
+
     return NextResponse.json(
       {
         success: true,
@@ -60,6 +81,89 @@ export async function POST(request: Request) {
         success: false,
         message: "Unable to submit your request right now. Please call us directly.",
       },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  const authError = await requireAdmin(request);
+  if (authError) return authError;
+
+  try {
+    const body = await request.json();
+    const id = String(body?.id || "").trim();
+    const status = String(body?.status || "").trim();
+
+    if (!id || !status) {
+      return NextResponse.json(
+        { success: false, message: "Lead ID and status are required." },
+        { status: 400 }
+      );
+    }
+
+    await connectMongo();
+    const updated = await Lead.findByIdAndUpdate(
+      id,
+      { status },
+      { new: true }
+    ).lean();
+
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, message: "Lead not found." },
+        { status: 404 }
+      );
+    }
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/leads");
+
+    return NextResponse.json({ success: true, lead: updated });
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Failed to update lead." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  const authError = await requireAdmin(request);
+  if (authError) return authError;
+
+  try {
+    let id = new URL(request.url).searchParams.get("id");
+
+    if (!id) {
+      const body = await request.json().catch(() => null);
+      id = body?.id ? String(body.id).trim() : null;
+    }
+
+    if (!id) {
+      return NextResponse.json(
+        { success: false, message: "Lead ID is required." },
+        { status: 400 }
+      );
+    }
+
+    await connectMongo();
+    const deleted = await Lead.findByIdAndDelete(id);
+
+    if (!deleted) {
+      return NextResponse.json(
+        { success: false, message: "Lead not found." },
+        { status: 404 }
+      );
+    }
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/leads");
+
+    return NextResponse.json({ success: true, message: "Lead deleted." });
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Failed to delete lead." },
       { status: 500 }
     );
   }
