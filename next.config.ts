@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   images: {
+    unoptimized: true,
     qualities: [75, 80, 85],
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
