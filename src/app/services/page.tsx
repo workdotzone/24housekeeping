@@ -38,13 +38,13 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title:
-    "All Housekeeping & Home Deep Cleaning Services in Mumbai | 24 Housekeeping",
+    "All Housekeeping & Home Deep Cleaning Services in Mumbai | 24housekeeping",
   description:
     "Explore 12+ professional home deep cleaning, corporate housekeeping, sofa shampooing, kitchen degreasing, bathroom descaling & move-in cleaning services in Mumbai, Thane, Navi Mumbai & Pune.",
   alternates: { canonical: `${SITE.domain}/services` },
   openGraph: {
     title:
-      "All Housekeeping & Home Deep Cleaning Services in Mumbai | 24 Housekeeping",
+      "All Housekeeping & Home Deep Cleaning Services in Mumbai | 24housekeeping",
     description:
       "Mechanized home deep cleaning, sofa sanitization & 24/7 corporate housekeeping across Mumbai, Thane, Navi Mumbai & Pune. Upfront rates & verified crew.",
     url: `${SITE.domain}/services`,
@@ -73,7 +73,6 @@ export default async function ServicesPage() {
   const adminServiceFaqs = await getScopedFaqs({
     scope: "service",
     slug: "all",
-    // fallbackFaqs: [],
   });
 
   const col1Faqs = [...adminServiceFaqs, ...RESIDENTIAL_BOOKING_FAQS];
@@ -97,7 +96,7 @@ export default async function ServicesPage() {
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "24 Housekeeping Cleaning & Facility Services in Mumbai",
+    name: "24housekeeping Cleaning & Facility Services in Mumbai",
     numberOfItems: TWELVE_SERVICES.length,
     itemListElement: TWELVE_SERVICES.map((service, index) => ({
       "@type": "ListItem",
@@ -107,7 +106,9 @@ export default async function ServicesPage() {
         name: service.title,
         description: service.summary,
         url: `${SITE.domain}${service.slug}`,
-        image: `${SITE.domain}${service.image}`,
+        image: service.image.startsWith("http")
+          ? service.image
+          : `${SITE.domain}${service.image}`,
         provider: {
           "@type": "LocalBusiness",
           name: SITE.name,
@@ -182,7 +183,7 @@ export default async function ServicesPage() {
                 From full 1–4 BHK home deep cleaning and sofa shampooing to
                 24/7 corporate housekeeping and marble polishing,{" "}
                 <strong className="font-semibold text-brand-navy">
-                  24 Housekeeping
+                  {SITE.name}
                 </strong>{" "}
                 delivers mechanized, eco-safe hygiene across{" "}
                 <strong className="font-semibold text-brand-navy">
@@ -235,7 +236,7 @@ export default async function ServicesPage() {
                 <div className="relative aspect-[16/10] w-full">
                   <Image
                     src="/service1.png"
-                    alt="24 Housekeeping professional deep cleaning and corporate housekeeping team in Mumbai"
+                    alt="24housekeeping professional deep cleaning and corporate housekeeping team in Mumbai"
                     fill
                     priority
                     fetchPriority="high"
@@ -336,6 +337,7 @@ export default async function ServicesPage() {
                   src={service.image}
                   alt={service.imageAlt}
                   fill
+                  unoptimized={service.image.startsWith("http")}
                   quality={80}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
@@ -532,7 +534,7 @@ export default async function ServicesPage() {
               id="services-why-heading"
               className="mt-2.5 text-2xl font-extrabold tracking-tight text-brand-navy sm:text-4xl"
             >
-              Why 10,000+ Clients Choose 24 Housekeeping
+              Why 10,000+ Clients Choose {SITE.name}
             </h2>
           </div>
 

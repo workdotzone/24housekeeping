@@ -59,7 +59,7 @@ function resolveService(slug: string): ResolvedService | null {
       ...existing,
       image: matchedCard?.image || "/service1.png",
       imageAlt:
-        matchedCard?.imageAlt || `${existing.title} by 24 Housekeeping Mumbai`,
+        matchedCard?.imageAlt || `${existing.title} by ${SITE.name} Mumbai`,
     };
   }
 
@@ -69,10 +69,10 @@ function resolveService(slug: string): ResolvedService | null {
     slug,
     title: `${matchedCard.title} in Mumbai, Thane & Navi Mumbai`,
     shortTitle: matchedCard.title,
-    metaTitle: `${matchedCard.title} in Mumbai | 24 Housekeeping`,
+    metaTitle: `${matchedCard.title} in Mumbai | ${SITE.name}`,
     metaDescription: `${matchedCard.summary} Book police-verified in-house crew across Mumbai, Thane, Navi Mumbai & Pune. ${matchedCard.price}.`,
     heroSummary: matchedCard.summary,
-    quickAnswer: `24 Housekeeping's ${matchedCard.title.toLowerCase()} includes commercial-grade machinery, eco-friendly non-toxic chemicals, and police-verified in-house cleaners across Mumbai, Thane, Navi Mumbai, and Pune. ${matchedCard.summary}`,
+    quickAnswer: `${SITE.name}'s ${matchedCard.title.toLowerCase()} includes commercial-grade machinery, eco-friendly non-toxic chemicals, and police-verified in-house cleaners across Mumbai, Thane, Navi Mumbai, and Pune. ${matchedCard.summary}`,
     startingPrice: matchedCard.price.replace(/^Starts\s*/i, ""),
     image: matchedCard.image,
     imageAlt: matchedCard.imageAlt,
@@ -121,7 +121,7 @@ function resolveService(slug: string): ResolvedService | null {
       {
         question: "Do you offer same-day or weekend slots?",
         answer:
-          "Yes, 24 Housekeeping operates 7 days a week across Mumbai, Thane, Navi Mumbai, and Pune with same-day and weekend availability.",
+          "Yes, 24housekeeping operates 7 days a week across Mumbai, Thane, Navi Mumbai, and Pune with same-day and weekend availability.",
       },
     ],
   };
@@ -152,7 +152,13 @@ export async function generateMetadata({
       url: `${SITE.domain}/services/${service.slug}`,
       type: "website",
       images: [
-        { url: `${SITE.domain}${service.image}`, width: 1200, height: 630 },
+        {
+          url: service.image.startsWith("http")
+            ? service.image
+            : `${SITE.domain}${service.image}`,
+          width: 1200,
+          height: 630,
+        },
       ],
     },
   };
@@ -166,7 +172,6 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   const activeFaqs = await getScopedFaqs({
     scope: "service",
     slug,
-    // fallbackFaqs: service.faqs,
   });
 
   const relatedServices = TWELVE_SERVICES.filter(
@@ -178,7 +183,9 @@ export default async function ServiceDetailPage({ params }: PageProps) {
     "@type": "Service",
     name: service.title,
     description: service.metaDescription,
-    image: `${SITE.domain}${service.image}`,
+    image: service.image.startsWith("http")
+      ? service.image
+      : `${SITE.domain}${service.image}`,
     provider: {
       "@type": "LocalBusiness",
       name: SITE.name,
@@ -339,6 +346,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
                     alt={service.imageAlt}
                     fill
                     priority
+                    unoptimized={service.image.startsWith("http")}
                     fetchPriority="high"
                     quality={85}
                     sizes="(max-width: 1024px) 100vw, 50vw"
@@ -500,7 +508,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
           {/* Why Choose Us */}
           <section>
             <h2 className="text-2xl font-extrabold text-brand-navy">
-              Why Choose 24 Housekeeping for {service.shortTitle}?
+              Why Choose {SITE.name} for {service.shortTitle}?
             </h2>
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {WHY_CHOOSE_US.map((item) => (
