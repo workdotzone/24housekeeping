@@ -15,6 +15,7 @@ import {
   FiTool,
   FiAward,
   FiHelpCircle,
+  FiSliders,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { SITE } from "@/config/site";
@@ -22,7 +23,6 @@ import { connectMongo } from "@/lib/mongodb";
 import ServiceItem from "@/models/ServiceItem";
 import {
   HOME_STATS,
-  PRICING_TABLE,
   SECTORS_SERVED,
   CLEANING_PROCESS,
   WHY_CHOOSE_US,
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     title:
       "All Housekeeping & Home Deep Cleaning Services in Mumbai | 24housekeeping",
     description:
-      "Mechanized home deep cleaning, sofa sanitization & 24/7 corporate housekeeping across Mumbai, Thane, Navi Mumbai & Pune. Upfront rates & verified crew.",
+      "Mechanized home deep cleaning, sofa sanitization & 24/7 corporate housekeeping across Mumbai, Thane, Navi Mumbai & Pune. Eco-safe chemicals & verified in-house crew.",
     url: `${SITE.domain}/services`,
     images: [{ url: `${SITE.domain}/service1.png`, width: 1200, height: 630 }],
   },
@@ -70,6 +70,39 @@ const AVATAR_BG = [
   "bg-sky-700",
 ];
 
+const HYGIENE_STANDARDS = [
+  {
+    tag: "Mechanized Precision",
+    title: "Commercial-Grade Cleaning Machinery",
+    desc: "We deploy industrial single-disc floor scrubbers, wet-and-dry HEPA vacuum extractors, and high-temperature steam sanitizers that remove deep-seated grime far beyond manual cleaning.",
+    points: [
+      "Single-disc rotary scrubbers for tile, granite & marble",
+      "HEPA vacuum systems for dust mites & upholstery allergens",
+      "High-pressure steam units for kitchen & bathroom sanitization",
+    ],
+  },
+  {
+    tag: "Family & Pet Safe",
+    title: "Eco-Friendly, Non-Toxic Formulations",
+    desc: "Every surface is treated with pH-neutral, biodegradable solutions that eliminate 99.9% of surface bacteria without harsh acid fumes, residue, or stone etching.",
+    points: [
+      "Zero-acid marble, wood & granite-safe cleaners",
+      "Low-VOC degreasers safe for children, seniors & pets",
+      "Color-coded microfiber cloths to prevent cross-contamination",
+    ],
+  },
+  {
+    tag: "Quality Assurance",
+    title: "42-Point Supervisor Inspection",
+    desc: "Every home deep clean and corporate housekeeping shift is audited room-by-room by an on-site supervisor before handover, backed by our on-spot re-clean guarantee.",
+    points: [
+      "Detailed room-by-room digital hygiene checklist",
+      "Police-verified, uniformed in-house housekeeping staff",
+      "100% on-spot re-clean satisfaction guarantee",
+    ],
+  },
+];
+
 export default async function ServicesPage() {
   await connectMongo();
 
@@ -88,10 +121,9 @@ export default async function ServicesPage() {
     slug: s.slug.startsWith("/services/") ? s.slug : `/services/${s.slug}`,
     title: s.title,
     category: s.category || "Residential",
-    price: s.price,
     summary: s.summary,
     image: s.image || "/service1.png",
-    imageAlt: s.imageAlt || `${s.title} by ${SITE.name}`,
+    imageAlt: s.imageAlt || `${s.title} by ${SITE.name} in Mumbai`,
     highlights: Array.isArray(s.highlights) ? s.highlights : [],
   }));
 
@@ -138,6 +170,7 @@ export default async function ServicesPage() {
           "@type": "LocalBusiness",
           name: SITE.name,
           telephone: SITE.phone,
+          url: SITE.domain,
         },
         areaServed: ["Mumbai", "Thane", "Navi Mumbai", "Pune"],
       },
@@ -178,7 +211,10 @@ export default async function ServicesPage() {
             aria-label="Breadcrumb"
             className="mb-5 text-xs font-medium text-neutral-600"
           >
-            <Link href="/" className="hover:text-brand-primary transition-colors">
+            <Link
+              href="/"
+              className="hover:text-brand-primary transition-colors"
+            >
               Home
             </Link>
             <span className="mx-2 text-neutral-400">/</span>
@@ -202,7 +238,9 @@ export default async function ServicesPage() {
                 className="mt-4 text-3xl font-extrabold tracking-tight text-brand-navy sm:text-4xl lg:text-[42px] lg:leading-[1.15]"
               >
                 Housekeeping &amp;{" "}
-                <span className="text-brand-primary">Deep Cleaning Services</span>{" "}
+                <span className="text-brand-primary">
+                  Deep Cleaning Services
+                </span>{" "}
                 in Mumbai
               </h1>
 
@@ -221,19 +259,31 @@ export default async function ServicesPage() {
 
               <ul className="mt-5 grid grid-cols-1 gap-2 text-sm font-medium text-neutral-800 sm:grid-cols-2">
                 <li className="flex items-center gap-2">
-                  <FiCheckCircle className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
+                  <FiCheckCircle
+                    className="h-4 w-4 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
                   <span>Police-verified in-house crew</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <FiCheckCircle className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
+                  <FiCheckCircle
+                    className="h-4 w-4 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
                   <span>Commercial scrubbers &amp; HEPA vacuums</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <FiCheckCircle className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
+                  <FiCheckCircle
+                    className="h-4 w-4 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
                   <span>Same-day &amp; weekend availability</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <FiCheckCircle className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
+                  <FiCheckCircle
+                    className="h-4 w-4 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
                   <span>100% on-spot re-clean guarantee</span>
                 </li>
               </ul>
@@ -252,7 +302,10 @@ export default async function ServicesPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-lg border-2 border-brand-navy bg-white px-5 py-3 text-sm font-bold text-brand-navy hover:bg-brand-navy hover:text-white transition-colors"
                 >
-                  <FaWhatsapp className="h-4 w-4 text-brand-primary" aria-hidden="true" />
+                  <FaWhatsapp
+                    className="h-4 w-4 text-brand-primary"
+                    aria-hidden="true"
+                  />
                   <span>WhatsApp Quote</span>
                 </a>
               </div>
@@ -275,15 +328,24 @@ export default async function ServicesPage() {
                 </div>
                 <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 bg-brand-sky-light px-4 py-2.5 text-xs font-semibold text-brand-navy">
                   <span className="inline-flex items-center gap-1.5">
-                    <FiShield className="h-3.5 w-3.5 text-brand-primary" aria-hidden="true" />
+                    <FiShield
+                      className="h-3.5 w-3.5 text-brand-primary"
+                      aria-hidden="true"
+                    />
                     100% Eco-Friendly Chemicals
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <FiClock className="h-3.5 w-3.5 text-brand-sky" aria-hidden="true" />
+                    <FiClock
+                      className="h-3.5 w-3.5 text-brand-sky"
+                      aria-hidden="true"
+                    />
                     24/7 Service • 15-Min Callback
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <FiMapPin className="h-3.5 w-3.5 text-brand-primary" aria-hidden="true" />
+                    <FiMapPin
+                      className="h-3.5 w-3.5 text-brand-primary"
+                      aria-hidden="true"
+                    />
                     Mumbai • Thane • Pune
                   </span>
                 </figcaption>
@@ -349,7 +411,7 @@ export default async function ServicesPage() {
             All {services.length} Housekeeping &amp; Deep Cleaning Services
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 sm:text-base">
-            Every package includes commercial-grade machinery, biodegradable
+            Every service includes commercial-grade machinery, biodegradable
             solutions, and a dedicated supervisor walkthrough.
           </p>
         </div>
@@ -380,9 +442,6 @@ export default async function ServicesPage() {
                     <span className="rounded-md bg-brand-navy/90 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
                       {service.category}
                     </span>
-                    <span className="rounded-md bg-brand-primary px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
-                      {service.price}
-                    </span>
                   </div>
                 </figure>
 
@@ -398,7 +457,10 @@ export default async function ServicesPage() {
                       <ul className="mt-4 space-y-1.5 border-t border-neutral-100 pt-3.5 text-xs font-medium text-neutral-700">
                         {service.highlights.map((point) => (
                           <li key={point} className="flex items-start gap-2">
-                            <FiCheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-primary" aria-hidden="true" />
+                            <FiCheckCircle
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-primary"
+                              aria-hidden="true"
+                            />
                             <span>{point}</span>
                           </li>
                         ))}
@@ -428,25 +490,28 @@ export default async function ServicesPage() {
         )}
       </section>
 
+      {/* Equipment, Eco-Safe Chemicals & 42-Point Quality Protocol (Replaces Pricing Table) */}
       <section
-        aria-labelledby="services-pricing-heading"
+        aria-labelledby="services-standards-heading"
         className="border-y border-neutral-200 bg-brand-sky-light/60 py-14"
       >
         <div className="mx-auto max-w-7xl px-4">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
-              <span className="inline-block rounded-full border border-brand-primary/20 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary">
-                Upfront Rate Card
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-primary/20 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary">
+                <FiSliders className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Equipment &amp; Safety Standards</span>
               </span>
               <h2
-                id="services-pricing-heading"
+                id="services-standards-heading"
                 className="mt-2 text-2xl font-extrabold tracking-tight text-brand-navy sm:text-3xl"
               >
-                Transparent Deep Cleaning Charges in Mumbai
+                How We Deliver Hospital-Grade Hygiene Safely
               </h2>
               <p className="mt-2 text-sm text-neutral-700">
-                All prices include machines, eco-friendly chemicals, and
-                verified crew. Zero hidden fees.
+                Every booking is backed by industrial machinery, certified
+                biodegradable solutions, and a strict supervisor sign-off
+                protocol.
               </p>
             </div>
             <Link
@@ -457,35 +522,45 @@ export default async function ServicesPage() {
             </Link>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-brand-navy/15 bg-white shadow-sm">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-brand-navy text-white">
-                <tr>
-                  <th scope="col" className="px-5 py-4 font-bold">Service Package</th>
-                  <th scope="col" className="px-5 py-4 font-bold">Est. Duration</th>
-                  <th scope="col" className="px-5 py-4 font-bold">Team Size</th>
-                  <th scope="col" className="px-5 py-4 font-bold">Price Range (INR)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-200 text-neutral-700">
-                {PRICING_TABLE.map((row) => (
-                  <tr
-                    key={row.property}
-                    className="odd:bg-white even:bg-neutral-50/70 hover:bg-brand-light/50 transition-colors"
-                  >
-                    <td className="px-5 py-4 font-bold text-brand-navy">{row.property}</td>
-                    <td className="px-5 py-4">{row.duration}</td>
-                    <td className="px-5 py-4">{row.crew}</td>
-                    <td className="px-5 py-4 font-extrabold text-brand-primary">{row.price}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {HYGIENE_STANDARDS.map((item) => (
+              <article
+                key={item.title}
+                className="flex flex-col justify-between rounded-2xl border border-brand-navy/15 bg-white p-6 shadow-xs transition-all hover:border-brand-primary/50 hover:shadow-md"
+              >
+                <div>
+                  <span className="inline-block rounded-full bg-brand-light px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-primary">
+                    {item.tag}
+                  </span>
+                  <h3 className="mt-3 text-lg font-extrabold text-brand-navy">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                    {item.desc}
+                  </p>
+                </div>
+
+                <ul className="mt-5 space-y-2 border-t border-neutral-100 pt-4 text-xs font-medium text-neutral-700">
+                  {item.points.map((pt) => (
+                    <li key={pt} className="flex items-start gap-2">
+                      <FiCheckCircle
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-primary"
+                        aria-hidden="true"
+                      />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="services-sectors-heading" className="bg-white py-16">
+      <section
+        aria-labelledby="services-sectors-heading"
+        className="bg-white py-16"
+      >
         <div className="mx-auto max-w-7xl px-4">
           <div className="max-w-2xl">
             <span className="inline-block rounded-full bg-brand-light px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary">
@@ -515,9 +590,13 @@ export default async function ServicesPage() {
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-sky-light text-brand-navy group-hover:bg-brand-primary group-hover:text-white transition-colors">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <h3 className="text-lg font-extrabold text-brand-navy">{sector.name}</h3>
+                    <h3 className="text-lg font-extrabold text-brand-navy">
+                      {sector.name}
+                    </h3>
                   </div>
-                  <p className="mt-3.5 text-sm leading-relaxed text-neutral-600">{sector.desc}</p>
+                  <p className="mt-3.5 text-sm leading-relaxed text-neutral-600">
+                    {sector.desc}
+                  </p>
                 </article>
               );
             })}
@@ -525,7 +604,10 @@ export default async function ServicesPage() {
         </div>
       </section>
 
-      <section aria-labelledby="services-process-heading" className="bg-brand-navy py-16 text-white">
+      <section
+        aria-labelledby="services-process-heading"
+        className="bg-brand-navy py-16 text-white"
+      >
         <div className="mx-auto max-w-7xl px-4">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary">
@@ -553,15 +635,22 @@ export default async function ServicesPage() {
                     Step {item.step}
                   </span>
                 </div>
-                <h3 className="mt-4 text-lg font-extrabold text-brand-navy">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-600">{item.desc}</p>
+                <h3 className="mt-4 text-lg font-extrabold text-brand-navy">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                  {item.desc}
+                </p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section aria-labelledby="services-why-heading" className="bg-brand-sky-light/50 py-16">
+      <section
+        aria-labelledby="services-why-heading"
+        className="bg-brand-sky-light/50 py-16"
+      >
         <div className="mx-auto max-w-7xl px-4">
           <div className="max-w-2xl">
             <span className="inline-block rounded-full border border-brand-primary/20 bg-white px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary">
@@ -582,10 +671,17 @@ export default async function ServicesPage() {
                 className="rounded-2xl border border-neutral-200 border-l-4 border-l-brand-navy bg-white p-6 shadow-xs hover:border-l-brand-primary transition-all"
               >
                 <div className="flex items-start gap-3.5">
-                  <FiCheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-primary" aria-hidden="true" />
+                  <FiCheckCircle
+                    className="mt-0.5 h-5 w-5 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
                   <div>
-                    <h3 className="text-base font-extrabold text-brand-navy sm:text-lg">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-neutral-600">{item.desc}</p>
+                    <h3 className="text-base font-extrabold text-brand-navy sm:text-lg">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                      {item.desc}
+                    </p>
                   </div>
                 </div>
               </article>
@@ -594,7 +690,10 @@ export default async function ServicesPage() {
         </div>
       </section>
 
-      <section aria-labelledby="services-reviews-heading" className="border-t border-neutral-200 bg-white py-16">
+      <section
+        aria-labelledby="services-reviews-heading"
+        className="border-t border-neutral-200 bg-white py-16"
+      >
         <div className="mx-auto max-w-7xl px-4">
           <h2
             id="services-reviews-heading"
@@ -620,8 +719,12 @@ export default async function ServicesPage() {
                         {review.name.charAt(0).toUpperCase()}
                       </span>
                       <div>
-                        <p className="text-sm font-extrabold text-brand-navy">{review.name}</p>
-                        <p className="text-xs font-medium text-neutral-500">{review.location}</p>
+                        <p className="text-sm font-extrabold text-brand-navy">
+                          {review.name}
+                        </p>
+                        <p className="text-xs font-medium text-neutral-500">
+                          {review.location}
+                        </p>
                       </div>
                     </div>
                     <span className="inline-flex items-center gap-1 rounded-full bg-brand-light px-2.5 py-0.5 text-[11px] font-bold text-brand-primary">
@@ -630,7 +733,10 @@ export default async function ServicesPage() {
                     </span>
                   </div>
 
-                  <div className="mt-4 flex gap-1 text-brand-accent" aria-label="5 out of 5 stars">
+                  <div
+                    className="mt-4 flex gap-1 text-brand-accent"
+                    aria-label="5 out of 5 stars"
+                  >
                     {Array.from({ length: 5 }).map((_, i) => (
                       <FiStar key={i} className="h-4 w-4 fill-current" />
                     ))}
@@ -641,7 +747,9 @@ export default async function ServicesPage() {
                 </div>
 
                 <div className="mt-5 border-t border-neutral-100 pt-3">
-                  <p className="text-xs font-bold text-brand-sky">Service: {review.service}</p>
+                  <p className="text-xs font-bold text-brand-sky">
+                    Service: {review.service}
+                  </p>
                 </div>
               </article>
             ))}
@@ -649,7 +757,10 @@ export default async function ServicesPage() {
         </div>
       </section>
 
-      <section aria-labelledby="services-areas-heading" className="border-y border-neutral-200 bg-brand-sky-light/50 py-14">
+      <section
+        aria-labelledby="services-areas-heading"
+        className="border-y border-neutral-200 bg-brand-sky-light/50 py-14"
+      >
         <div className="mx-auto max-w-7xl px-4 text-center">
           <h2
             id="services-areas-heading"
@@ -664,7 +775,10 @@ export default async function ServicesPage() {
                   href={area.href}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-brand-navy/15 bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy hover:border-brand-primary hover:text-brand-primary transition-colors"
                 >
-                  <FiMapPin className="h-3.5 w-3.5 text-brand-primary" aria-hidden="true" />
+                  <FiMapPin
+                    className="h-3.5 w-3.5 text-brand-primary"
+                    aria-hidden="true"
+                  />
                   <span>Housekeeping in {area.name}</span>
                 </Link>
               </li>
@@ -673,7 +787,10 @@ export default async function ServicesPage() {
         </div>
       </section>
 
-      <section aria-labelledby="services-faq-heading" className="bg-white py-16">
+      <section
+        aria-labelledby="services-faq-heading"
+        className="bg-white py-16"
+      >
         <div className="mx-auto max-w-7xl px-4">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-light px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary">
@@ -704,14 +821,16 @@ export default async function ServicesPage() {
                       +
                     </span>
                   </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+                    {faq.answer}
+                  </p>
                 </details>
               ))}
             </div>
 
             <div className="space-y-3">
               <h3 className="border-b-2 border-brand-sky pb-2 text-lg font-extrabold text-brand-navy">
-                Pricing, Safety &amp; Corporate AMC
+                Safety, Equipment &amp; Corporate AMC
               </h3>
               {col2Faqs.map((faq) => (
                 <details
@@ -724,7 +843,9 @@ export default async function ServicesPage() {
                       +
                     </span>
                   </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+                    {faq.answer}
+                  </p>
                 </details>
               ))}
             </div>

@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import StickyMobileBar from "@/components/layout/StickyMobileBar";
 import { SITE } from "@/config/site";
+import QuickActionButtons from "@/components/QuickActionButtons";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -79,6 +80,7 @@ export default function RootLayout({
         <Navbar />
         <main>{children}</main>
         <Footer />
+        <QuickActionButtons />
         <StickyMobileBar />
       </body>
     </html>
