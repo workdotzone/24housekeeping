@@ -10,10 +10,9 @@ export const SITE = {
   alternateName: "24 Housekeeping",
   domain: "https://24housekeeping.com",
   tagline: "24/7 Home Deep Cleaning & Corporate Housekeeping Services",
-  defaultTitle:
-    "24housekeeping | Home Deep Cleaning & Housekeeping Services in Mumbai",
+  defaultTitle: "Home & Office Cleaning in Mumbai | 24 Housekeeping",
   defaultDescription:
-    "Book 24/7 home deep cleaning, sofa shampooing, kitchen degreasing & corporate housekeeping in Mumbai, Thane, Navi Mumbai, Palghar & Pune. Police-verified in-house staff & transparent pricing.",
+    "Book trusted home deep cleaning and housekeeping in Mumbai, Thane, Navi Mumbai & Pune. Verified teams, transparent pricing, and 24/7 booking.",
   keywords: [
     "24housekeeping",
     "home deep cleaning Mumbai",
@@ -66,9 +65,20 @@ export const SITE = {
   social: {
     facebook: "https://www.facebook.com/24housekeeping",
     instagram: "https://www.instagram.com/24housekeeping",
-    linkedin: "https://www.linkedin.com/company/24housekeeping",
   },
 } as const;
+
+export const LOCAL_BUSINESS_DETAILS = {
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: SITE.address.street,
+    addressLocality: SITE.address.city,
+    addressRegion: SITE.address.state,
+    postalCode: SITE.address.postalCode,
+    addressCountry: SITE.address.country,
+  },
+  sameAs: Object.values(SITE.social),
+};
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Home", href: "/" },

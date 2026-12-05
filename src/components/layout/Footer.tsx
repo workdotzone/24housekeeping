@@ -102,6 +102,25 @@ export default function Footer() {
               solutions.
             </p>
 
+            <nav aria-label="Social media" className="flex gap-4 text-sm">
+              <a
+                href={SITE.social.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-navy hover:text-brand-primary transition-colors"
+              >
+                Facebook
+              </a>
+              <a
+                href={SITE.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-navy hover:text-brand-primary transition-colors"
+              >
+                Instagram
+              </a>
+            </nav>
+
             <address className="not-italic space-y-2.5 pt-1 text-sm text-neutral-700">
               <p className="flex items-start gap-2.5">
                 <FiMapPin

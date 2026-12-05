@@ -8,10 +8,9 @@ import ReviewsAndSeoGuide from "@/components/home/ReviewsAndSeoGuide";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title:
-    "Home Deep Cleaning & Housekeeping Services in Mumbai | 24 Housekeeping",
+  title: { absolute: "Home & Office Cleaning in Mumbai | 24 Housekeeping" },
   description:
-    "Book 24/7 home deep cleaning, sofa sanitization & corporate housekeeping in Mumbai, Thane, Navi Mumbai & Pune. Police-verified staff & transparent pricing.",
+    "Book trusted home deep cleaning and housekeeping in Mumbai, Thane, Navi Mumbai & Pune. Verified teams, transparent pricing, and 24/7 booking.",
   alternates: { canonical: SITE.domain },
 };
 

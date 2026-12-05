@@ -14,7 +14,7 @@ import {
   FiAward,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { SITE } from "@/config/site";
+import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { connectMongo } from "@/lib/mongodb";
 import LocationItem from "@/models/LocationItem";
 import { getScopedFaqs } from "@/lib/faqStore";
@@ -190,6 +190,7 @@ export default async function LocationsPage() {
     name: SITE.name,
     url: SITE.domain,
     telephone: SITE.phone,
+    ...LOCAL_BUSINESS_DETAILS,
     areaServed:
       locations.length > 0
         ? locations.map((loc) => ({ "@type": "City", name: loc.name }))

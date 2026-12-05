@@ -9,7 +9,7 @@ import {
   FiClock,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { SITE } from "@/config/site";
+import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { connectMongo } from "@/lib/mongodb";
 import ServiceItem from "@/models/ServiceItem";
 
@@ -35,6 +35,7 @@ export default async function ServicesAndPricing() {
   await connectMongo();
   const dbServices = await ServiceItem.find({ isActive: true })
     .sort({ order: 1, createdAt: -1 })
+    .limit(6)
     .lean();
 
   const services = dbServices.map((s) => ({
@@ -72,6 +73,7 @@ export default async function ServicesAndPricing() {
           name: SITE.name,
           telephone: SITE.phone,
           url: SITE.domain,
+          ...LOCAL_BUSINESS_DETAILS,
         },
         areaServed: ["Mumbai", "Thane", "Navi Mumbai", "Pune"],
       },
@@ -197,7 +199,7 @@ export default async function ServicesAndPricing() {
               href="/services"
               className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-navy px-5 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-brand-primary"
             >
-              <span>View Full Service Directory</span>
+              <span>View All Services</span>
               <FiArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -213,20 +215,17 @@ export default async function ServicesAndPricing() {
               {/* Featured Lead Service Card */}
               {featuredService && (
                 <article className="group grid grid-cols-1 overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-50/60 shadow-xs transition-all duration-300 hover:border-brand-primary/40 hover:shadow-xl lg:grid-cols-12">
-                  <Link
-                    href={featuredService.slug}
-                    className="relative block aspect-[16/10] w-full overflow-hidden bg-neutral-100 lg:col-span-6 lg:aspect-auto lg:min-h-[340px]"
-                  >
+                  <div className="relative block aspect-[16/10] w-full overflow-hidden bg-neutral-100 lg:col-span-6 lg:aspect-auto lg:min-h-[340px]">
                     <Image
                       src={featuredService.image}
                       alt={featuredService.imageAlt}
-                      fill
-                      unoptimized={featuredService.image.startsWith("http")}
+                      width={1200}
+                      height={750}
                       quality={85}
                       sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
-                  </Link>
+                  </div>
 
                   <div className="flex flex-col justify-between bg-white p-6 sm:p-8 lg:col-span-6">
                     <div>
@@ -266,14 +265,6 @@ export default async function ServicesAndPricing() {
 
                     <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-5">
                       <Link
-                        href={featuredService.slug}
-                        className="inline-flex items-center gap-2 rounded-full bg-brand-primary px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-brand-dark sm:text-sm"
-                      >
-                        <span>Explore {featuredService.title}</span>
-                        <FiArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-
-                      <Link
                         href="/contact"
                         className="rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-xs font-bold text-brand-navy transition-colors hover:border-brand-navy hover:bg-brand-navy hover:text-white"
                       >
@@ -295,20 +286,17 @@ export default async function ServicesAndPricing() {
                         className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-brand-primary/40 hover:shadow-xl"
                       >
                         <div>
-                          <Link
-                            href={service.slug}
-                            className="relative block aspect-[16/10] w-full overflow-hidden bg-neutral-100"
-                          >
+                          <div className="relative block aspect-[16/10] w-full overflow-hidden bg-neutral-100">
                             <Image
                               src={service.image}
                               alt={service.imageAlt}
-                              fill
-                              unoptimized={service.image.startsWith("http")}
+                              width={1200}
+                              height={750}
                               quality={85}
                               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                              className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                              className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                             />
-                          </Link>
+                          </div>
 
                           <div className="p-6 pb-0">
                             <div className="flex items-center justify-between gap-2">
@@ -347,26 +335,6 @@ export default async function ServicesAndPricing() {
                               </ul>
                             )}
                           </div>
-                        </div>
-
-                        <div className="mt-5 flex items-center justify-between border-t border-neutral-100 px-6 py-4">
-                          <Link
-                            href={service.slug}
-                            className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-navy transition-colors hover:text-brand-primary"
-                          >
-                            <span>View Service Checklist</span>
-                            <FiArrowRight
-                              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                              aria-hidden="true"
-                            />
-                          </Link>
-
-                          <Link
-                            href="/contact"
-                            className="rounded-full bg-brand-light px-3.5 py-1.5 text-xs font-bold text-brand-primary transition-colors hover:bg-brand-primary hover:text-white"
-                          >
-                            Get Quote
-                          </Link>
                         </div>
                       </article>
                     );

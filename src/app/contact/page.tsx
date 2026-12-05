@@ -12,7 +12,7 @@ import {
   FiArrowRight,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { SITE } from "@/config/site";
+import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { HOME_STATS, SERVICE_AREAS, CLEANING_PROCESS } from "@/data/homeData";
 import ContactForm from "@/components/contact/ContactForm";
 
@@ -124,14 +124,7 @@ const contactSchema = {
     url: SITE.domain,
     areaServed: SITE.serviceAreas,
     openingHours: "Mo-Su 00:00-23:59",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: SITE.address.street,
-      addressLocality: SITE.address.city,
-      addressRegion: SITE.address.state,
-      postalCode: SITE.address.postalCode,
-      addressCountry: SITE.address.country,
-    },
+    ...LOCAL_BUSINESS_DETAILS,
   },
 };
 

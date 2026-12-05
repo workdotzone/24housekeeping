@@ -4,7 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import StickyMobileBar from "@/components/layout/StickyMobileBar";
-import { SITE } from "@/config/site";
+import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import QuickActionButtons from "@/components/QuickActionButtons";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
@@ -12,20 +12,25 @@ const inter = Inter({ subsets: ["latin"], display: "swap" });
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.domain),
   title: {
-    default: "24 Housekeeping | Best Home Deep Cleaning & Housekeeping in Mumbai",
+    default: "Home & Office Cleaning in Mumbai | 24 Housekeeping",
     template: "%s | 24 Housekeeping",
   },
   description:
-    "Book 24/7 professional home deep cleaning, sofa cleaning, and corporate housekeeping services in Mumbai, Thane, Navi Mumbai & Pune. Verified staff & eco-friendly solutions.",
+    "Book trusted home deep cleaning and housekeeping in Mumbai, Thane, Navi Mumbai & Pune. Verified teams, transparent pricing, and 24/7 booking.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: SITE.domain,
     siteName: SITE.name,
-    title: "24 Housekeeping | Home Deep Cleaning & Corporate Housekeeping",
+    title: "Home & Office Cleaning in Mumbai | 24 Housekeeping",
     description:
-      "Trusted 24/7 home deep cleaning & housekeeping services across Mumbai, Thane, Navi Mumbai & Pune.",
+      "Book trusted home deep cleaning and housekeeping in Mumbai, Thane, Navi Mumbai & Pune. Verified teams, transparent pricing, and 24/7 booking.",
+    images: [SITE.ogImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [SITE.ogImage],
   },
   robots: { index: true, follow: true },
 };
@@ -38,14 +43,7 @@ const localBusinessSchema = {
   telephone: SITE.phone,
   email: SITE.email,
   priceRange: "₹₹",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: SITE.address.street,
-    addressLocality: SITE.address.city,
-    addressRegion: SITE.address.state,
-    postalCode: SITE.address.postalCode,
-    addressCountry: SITE.address.country,
-  },
+  ...LOCAL_BUSINESS_DETAILS,
   areaServed: SITE.serviceAreas,
   openingHoursSpecification: {
     "@type": "OpeningHoursSpecification",
@@ -71,6 +69,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.className} bg-white text-slate-900 antialiased`}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:font-bold focus:text-brand-navy focus:shadow-lg"
+        >
+          Skip to content
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -78,7 +82,7 @@ export default function RootLayout({
           }}
         />
         <Navbar />
-        <main>{children}</main>
+        <main id="main-content">{children}</main>
         <Footer />
         <QuickActionButtons />
         <StickyMobileBar />

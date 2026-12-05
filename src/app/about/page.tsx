@@ -16,7 +16,7 @@ import {
   FiHelpCircle,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { SITE } from "@/config/site";
+import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { HOME_STATS, TESTIMONIALS, SERVICE_AREAS } from "@/data/homeData";
 
 export const metadata: Metadata = {
@@ -203,14 +203,7 @@ const aboutSchema = {
     priceRange: "₹₹",
     openingHours: "Mo-Su 00:00-23:59",
     areaServed: SITE.serviceAreas,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: SITE.address.street,
-      addressLocality: SITE.address.city,
-      addressRegion: SITE.address.state,
-      postalCode: SITE.address.postalCode,
-      addressCountry: SITE.address.country,
-    },
+    ...LOCAL_BUSINESS_DETAILS,
   },
 };
 
@@ -318,12 +311,13 @@ export default function AboutPage() {
                   <Image
                     src="/banner.png"
                     alt="24 Housekeeping in-house uniformed cleaning team in Mumbai"
-                    fill
+                    width={1200}
+                    height={750}
                     priority
                     fetchPriority="high"
                     quality={85}
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover object-center"
+                    className="absolute inset-0 h-full w-full object-cover object-center"
                   />
                 </div>
                 <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 bg-brand-sky-light px-4 py-2.5 text-xs font-semibold text-brand-navy">

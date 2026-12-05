@@ -29,7 +29,11 @@ export default async function AdminLoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-brand-sky-light/60 px-4 py-12">
       <div className="w-full max-w-md overflow-hidden rounded-2xl border border-brand-navy/15 bg-white shadow-xl">
         <div className="border-b border-neutral-100 bg-white px-6 pt-7 pb-5 text-center">
-          <Link href="/" className="inline-block">
+          <Link
+            href="/"
+            aria-label="24 Housekeeping home"
+            className="inline-block"
+          >
             <Image
               src="/logo.png"
               alt="24 Housekeeping"

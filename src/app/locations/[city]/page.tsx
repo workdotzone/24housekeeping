@@ -14,7 +14,7 @@ import {
   FiStar,
 } from "react-icons/fi";
 import { FaWhatsapp, FaLeaf } from "react-icons/fa";
-import { SITE } from "@/config/site";
+import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { connectMongo } from "@/lib/mongodb";
 import LocationItem from "@/models/LocationItem";
 import ServiceItem from "@/models/ServiceItem";
@@ -150,6 +150,7 @@ export default async function LocationDetailPage({ params }: PageProps) {
     name: `${SITE.name} — ${location.name}`,
     url: `${SITE.domain}/locations/${cleanSlug}`,
     telephone: SITE.phone,
+    ...LOCAL_BUSINESS_DETAILS,
     areaServed: [
       { "@type": "City", name: location.name },
       ...nearbyLocalities.map((area) => ({ "@type": "Place", name: area })),

@@ -55,7 +55,11 @@ export default function AdminSidebar({
     <div className="flex h-full flex-col justify-between overflow-y-auto bg-brand-navy text-white">
       <div>
         <div className="border-b border-white/10 px-5 py-5">
-          <Link href="/admin" className="block rounded-xl bg-white px-3 py-2">
+          <Link
+            href="/admin"
+            aria-label="24 Housekeeping admin dashboard"
+            className="block rounded-xl bg-white px-3 py-2"
+          >
             <Image
               src="/logo.png"
               alt="24housekeeping"
@@ -132,7 +136,7 @@ export default function AdminSidebar({
     <>
       {/* Mobile Top Bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-3 lg:hidden">
-        <Link href="/admin">
+        <Link href="/admin" aria-label="24 Housekeeping admin dashboard">
           <Image
             src="/logo.png"
             alt="24housekeeping"

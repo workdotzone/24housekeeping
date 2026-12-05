@@ -18,7 +18,7 @@ import {
   FiSliders,
 } from "react-icons/fi";
 import { FaWhatsapp, FaLeaf } from "react-icons/fa";
-import { SITE } from "@/config/site";
+import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { connectMongo } from "@/lib/mongodb";
 import ServiceItem from "@/models/ServiceItem";
 import {
@@ -175,6 +175,7 @@ export default async function ServicesPage() {
           name: SITE.name,
           telephone: SITE.phone,
           url: SITE.domain,
+          ...LOCAL_BUSINESS_DETAILS,
         },
         areaServed: ["Mumbai", "Thane", "Navi Mumbai", "Pune"],
       },
@@ -200,6 +201,7 @@ export default async function ServicesPage() {
     name: SITE.name,
     url: SITE.domain,
     telephone: SITE.phone,
+    ...LOCAL_BUSINESS_DETAILS,
     areaServed: SERVICE_AREAS.map((area) => ({
       "@type": "City",
       name: area.name,
@@ -358,13 +360,13 @@ export default async function ServicesPage() {
                   <Image
                     src={heroImage}
                     alt={heroImageAlt}
-                    fill
+                    width={1200}
+                    height={750}
                     priority
-                    unoptimized={heroImage.startsWith("http")}
                     fetchPriority="high"
                     quality={85}
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover object-center"
+                    className="absolute inset-0 h-full w-full object-cover object-center"
                   />
                 </div>
                 <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-brand-navy">
@@ -487,16 +489,17 @@ export default async function ServicesPage() {
               <article className="group grid grid-cols-1 overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-50/50 shadow-xs transition-all duration-300 hover:border-brand-primary/50 hover:shadow-xl lg:grid-cols-12">
                 <Link
                   href={featuredService.slug}
+                  aria-label={`View ${featuredService.title}`}
                   className="relative block aspect-[16/10] w-full overflow-hidden bg-neutral-100 lg:col-span-6 lg:aspect-auto lg:min-h-[340px]"
                 >
                   <Image
                     src={featuredService.image}
                     alt={featuredService.imageAlt}
-                    fill
-                    unoptimized={featuredService.image.startsWith("http")}
+                    width={1200}
+                    height={750}
                     quality={85}
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                 </Link>
 
@@ -569,16 +572,17 @@ export default async function ServicesPage() {
                       <div>
                         <Link
                           href={service.slug}
+                          aria-label={`View ${service.title}`}
                           className="relative block aspect-[16/10] w-full overflow-hidden bg-neutral-100"
                         >
                           <Image
                             src={service.image}
                             alt={service.imageAlt}
-                            fill
-                            unoptimized={service.image.startsWith("http")}
+                            width={1200}
+                            height={750}
                             quality={85}
                             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                           />
                         </Link>
 

@@ -81,6 +81,7 @@ export default function Navbar() {
               width={280}
               height={84}
               priority
+              fetchPriority="high"
               className="h-14 w-auto object-contain sm:h-16 lg:h-[72px]"
             />
           </Link>

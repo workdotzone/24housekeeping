@@ -11,7 +11,7 @@ import {
   FiAward,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { SITE } from "@/config/site";
+import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { SERVICE_AREAS } from "@/data/homeData";
 import { connectMongo } from "@/lib/mongodb";
 import TestimonialItem from "@/models/TestimonialItem";
@@ -30,6 +30,7 @@ export default async function ReviewsAndSeoGuide() {
   const [dbReviews, homeFaqs] = await Promise.all([
     TestimonialItem.find({ isActive: true })
       .sort({ order: 1, createdAt: -1 })
+      .limit(6)
       .lean(),
     getScopedFaqs({ scope: "home" }),
   ]);
@@ -65,6 +66,7 @@ export default async function ReviewsAndSeoGuide() {
     name: SITE.name,
     url: SITE.domain,
     telephone: SITE.phone,
+    ...LOCAL_BUSINESS_DETAILS,
     areaServed: SERVICE_AREAS.map((area) => ({
       "@type": "City",
       name: area.name,
@@ -285,7 +287,7 @@ export default async function ReviewsAndSeoGuide() {
             {/* Right Structured Local SEO Links Grid */}
             <div className="lg:col-span-7">
               <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
-                {SERVICE_AREAS.map((area) => (
+                {SERVICE_AREAS.slice(0, 6).map((area) => (
                   <li key={area.href}>
                     <Link
                       href={area.href}

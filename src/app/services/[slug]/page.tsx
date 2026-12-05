@@ -17,7 +17,7 @@ import {
   FiHelpCircle,
 } from "react-icons/fi";
 import { FaWhatsapp, FaLeaf } from "react-icons/fa";
-import { SITE } from "@/config/site";
+import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { connectMongo } from "@/lib/mongodb";
 import ServiceItem from "@/models/ServiceItem";
 import { getServiceBySlug } from "@/data/servicesData";
@@ -82,9 +82,27 @@ async function resolveService(slug: string): Promise<ResolvedService | null> {
     $or: [{ slug: cleanSlug }, { slug: `/services/${cleanSlug}` }],
   }).lean();
 
-  if (!dbDoc) return null;
-
   const existing = getServiceBySlug(cleanSlug);
+  if (!dbDoc) {
+    if (!existing) return null;
+
+    return {
+      slug: cleanSlug,
+      title: existing.title,
+      shortTitle: existing.shortTitle,
+      category: "Residential & Commercial",
+      metaTitle: existing.metaTitle,
+      metaDescription: existing.metaDescription,
+      heroSummary: existing.heroSummary,
+      quickAnswer: existing.quickAnswer,
+      image: "/service1.png",
+      imageAlt: `${existing.shortTitle} by ${SITE.name} in Mumbai`,
+      inclusions: existing.inclusions,
+      exclusions: existing.exclusions,
+      faqs: existing.faqs,
+    };
+  }
+
   const dbHighlights = Array.isArray(dbDoc.highlights) ? dbDoc.highlights : [];
 
   return {
@@ -210,6 +228,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
       name: SITE.name,
       telephone: SITE.phone,
       url: SITE.domain,
+      ...LOCAL_BUSINESS_DETAILS,
     },
     areaServed: SITE.serviceAreas,
   };
@@ -387,13 +406,13 @@ export default async function ServiceDetailPage({ params }: PageProps) {
                   <Image
                     src={service.image}
                     alt={service.imageAlt}
-                    fill
+                    width={1200}
+                    height={750}
                     priority
-                    unoptimized={service.image.startsWith("http")}
                     fetchPriority="high"
                     quality={85}
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover object-center"
+                    className="absolute inset-0 h-full w-full object-cover object-center"
                   />
                 </div>
                 <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-brand-navy">

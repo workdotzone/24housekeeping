@@ -285,12 +285,12 @@ export default function HeroWithForm() {
                   <Image
                     src="/banner.png"
                     alt="24housekeeping specialist cleaning and sanitizing surface with spray and microfiber cloth in Mumbai"
-                    fill
+                    width={1200}
+                    height={750}
                     priority
-                    unoptimized
                     fetchPriority="high"
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover object-[80%_center]"
+                    className="absolute inset-0 h-full w-full object-cover object-[80%_center]"
                   />
                 </div>
 
