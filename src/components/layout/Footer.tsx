@@ -227,7 +227,7 @@ export default function Footer() {
               Privacy Policy
             </Link>
             <Link
-              href="/terms"
+              href="/terms-and-conditions"
               className="hover:text-brand-navy transition-colors"
             >
               Terms &amp; Conditions

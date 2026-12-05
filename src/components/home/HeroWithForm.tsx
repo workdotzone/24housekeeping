@@ -12,6 +12,7 @@ import {
   FiX,
   FiMapPin,
   FiStar,
+  FiAward,
 } from "react-icons/fi";
 import { FaWhatsapp, FaLeaf } from "react-icons/fa";
 import { SITE } from "@/config/site";
@@ -19,20 +20,29 @@ import { HOME_STATS } from "@/data/homeData";
 
 const MODAL_STORAGE_KEY = "hk_quote_popup_shown";
 
-const HERO_SERVICES = [
-  "1–4 BHK Home Deep Cleaning",
-  "Corporate & Office Housekeeping AMC",
-  "Sofa, Carpet & Kitchen Sanitization",
-  "Same-Day Slots • Zero Hidden Fees",
+const SERVICE_OPTIONS = [
+  "Home Deep Cleaning",
+  "Corporate Housekeeping",
+  "Sofa & Carpet Cleaning",
+  "Kitchen & Bathroom Cleaning",
+  "Move-In / Move-Out Cleaning",
+];
+
+const QUICK_CHIPS = [
+  { label: "1–4 BHK Deep Clean", service: "Home Deep Cleaning" },
+  { label: "Office & Society AMC", service: "Corporate Housekeeping" },
+  { label: "Sofa & Carpet Care", service: "Sofa & Carpet Cleaning" },
+  { label: "Move-In Handover", service: "Move-In / Move-Out Cleaning" },
 ];
 
 export default function HeroWithForm() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState(SERVICE_OPTIONS[0]);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Website kholte hi 3.5 sec baad sirf 1 baar popup aayega (per session)
+  // Open quote modal once per session after 3.5 seconds
   useEffect(() => {
     try {
       const alreadyShown = sessionStorage.getItem(MODAL_STORAGE_KEY);
@@ -44,11 +54,11 @@ export default function HeroWithForm() {
         return () => clearTimeout(timer);
       }
     } catch {
-      // Ignore storage restrictions
+      // Ignore storage errors in restricted browsing modes
     }
   }, []);
 
-  // Escape key se modal close karne ke liye
+  // Close modal on Escape key
   useEffect(() => {
     if (!isModalOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -57,6 +67,15 @@ export default function HeroWithForm() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isModalOpen]);
+
+  function openModalWithService(serviceName?: string) {
+    if (serviceName) {
+      setSelectedService(serviceName);
+    }
+    setSubmitted(false);
+    setErrorMsg(null);
+    setIsModalOpen(true);
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -67,7 +86,7 @@ export default function HeroWithForm() {
     const payload = {
       name: String(formData.get("name") || ""),
       phone: String(formData.get("phone") || ""),
-      service: String(formData.get("service") || ""),
+      service: String(formData.get("service") || selectedService),
       city: String(formData.get("city") || ""),
       source: "Homepage Popup Quote Form",
     };
@@ -98,185 +117,105 @@ export default function HeroWithForm() {
     <>
       <section
         aria-labelledby="hero-heading"
-        className="relative w-full overflow-hidden border-b border-neutral-200 bg-white"
+        className="w-full border-b border-neutral-200 bg-neutral-50"
       >
-        {/* Main Hero Wrapper */}
-        <div className="relative w-full bg-white lg:min-h-[540px] xl:min-h-[580px]">
-          {/* DESKTOP: Exact 16:9 Right-Aligned Sharp Image (Zero Crop, Zero Blur) */}
-          <div className="pointer-events-none absolute inset-y-0 right-0 hidden lg:block">
-            <div className="relative aspect-[16/9] h-full">
-              <Image
-                src="/banner.png"
-                alt="24housekeeping professional home deep cleaning and corporate housekeeping services in Mumbai, Thane, Navi Mumbai and Pune"
-                fill
-                priority
-                unoptimized
-                fetchPriority="high"
-                sizes="(min-width: 1024px) 1050px, 100vw"
-                className="object-contain object-right"
-              />
-              {/* Seamless fade ONLY on far-left 28% white edge so specialist & spray stay 100% crisp */}
-              <div
-                className="absolute inset-y-0 left-0 w-[28%] bg-gradient-to-r from-white via-white/95 to-transparent"
-                aria-hidden="true"
-              />
+        {/* Top Operational Dispatch Strip */}
+        <div className="border-b border-neutral-800 bg-brand-navy text-white">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11px] font-semibold sm:px-6 sm:text-xs">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-2 w-2 rounded-full bg-brand-primary" />
+              <span className="font-bold text-white">{SITE.name}</span>
+              <span className="text-neutral-400">•</span>
+              <span className="text-neutral-200">
+                24/7 Mechanized Housekeeping &amp; Deep Cleaning
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3 text-neutral-200">
+              <span className="inline-flex items-center gap-1">
+                <FiMapPin
+                  className="h-3.5 w-3.5 text-brand-primary"
+                  aria-hidden="true"
+                />
+                <span>Mumbai • Thane • Navi Mumbai • Pune</span>
+              </span>
+              <span className="hidden items-center gap-1 font-bold text-amber-300 sm:inline-flex">
+                <FiStar className="h-3.5 w-3.5 fill-amber-300" aria-hidden="true" />
+                <span>4.9/5 Rated</span>
+              </span>
             </div>
           </div>
+        </div>
 
-          {/* Left Content Block */}
-          <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-4 py-8 sm:px-6 lg:min-h-[540px] lg:py-10 xl:min-h-[580px]">
-            <div className="w-full lg:max-w-[53%] xl:max-w-[51%]">
-              {/* Top Pill Row: Category + Rating */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-light px-3.5 py-1.5 text-xs font-bold text-brand-primary">
-                  <span>Professional Housekeeping &amp; Deep Cleaning</span>
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-bold text-brand-navy shadow-2xs">
-                  <FiStar
-                    className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
-                    aria-hidden="true"
-                  />
-                  <span>4.9/5 • 10,000+ Clients</span>
-                </span>
+        {/* Main Asymmetric Hero Grid */}
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:py-12">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* LEFT COLUMN: Editorial Headline, Interactive Service Chips & Actions */}
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-md border border-brand-primary/25 bg-brand-light px-3 py-1 text-xs font-bold text-brand-primary">
+                <FiAward className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>In-House Verified Crew • Commercial Machinery</span>
               </div>
 
-              {/* 2-Tone SEO Heading with Green Brushstroke Underline */}
               <h1
                 id="hero-heading"
-                className="mt-4 text-4xl font-extrabold tracking-tight text-brand-navy sm:text-5xl xl:text-[54px] xl:leading-[1.08]"
+                className="mt-4 border-l-4 border-brand-primary pl-4 text-3xl font-extrabold leading-[1.12] tracking-tight text-brand-navy sm:text-4xl xl:text-[46px]"
               >
-                Clean Spaces.
-                <span className="mt-1 block text-brand-primary">
-                  Healthy{" "}
-                  <span className="relative inline-block">
-                    Life.
-                    <svg
-                      viewBox="0 0 180 14"
-                      fill="none"
-                      aria-hidden="true"
-                      className="absolute -bottom-1.5 left-0 w-full text-brand-primary"
-                    >
-                      <path
-                        d="M3 10.5C45 3.5 130 2.5 177 8.5"
-                        stroke="currentColor"
-                        strokeWidth="4.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </span>
-                </span>
-                <span className="sr-only">
-                  {" "}
-                  — Home Deep Cleaning &amp; 24/7 Housekeeping Services in
-                  Mumbai, Thane, Navi Mumbai &amp; Pune
-                </span>
+                Residential &amp; Commercial{" "}
+                <span className="text-brand-primary">
+                  Housekeeping &amp; Deep Cleaning
+                </span>{" "}
+                in Mumbai
               </h1>
 
-              {/* Clear Value Proposition */}
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-neutral-700 sm:text-base xl:text-[17px]">
-                Mechanized home deep cleaning &amp; 24/7 corporate housekeeping
-                for flats, villas, offices, hospitals, and commercial spaces
-                across{" "}
+              <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
+                Spotless homes, sanitized kitchens and bathrooms, deep-cleaned
+                sofas, and reliable corporate housekeeping across{" "}
                 <strong className="font-bold text-brand-navy">
                   Mumbai, Thane, Navi Mumbai &amp; Pune
                 </strong>
-                .
+                . Built for hygiene, speed, and zero hidden charges.
               </p>
 
-              {/* 2x2 Core Services Quick-Checklist */}
-              <ul className="mt-4 grid grid-cols-1 gap-x-4 gap-y-2 text-xs font-semibold text-neutral-800 sm:grid-cols-2 sm:text-sm">
-                {HERO_SERVICES.map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <FiCheckCircle
-                      className="h-4 w-4 shrink-0 text-brand-primary"
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              {/* Framed 4 Trust Badges Row */}
-              <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-neutral-200/90 bg-neutral-50/90 p-3.5 backdrop-blur-xs sm:grid-cols-4">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-primary shadow-2xs">
-                    <FiShield className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-xs font-extrabold text-brand-navy">
-                      100%
-                    </p>
-                    <p className="text-[11px] font-medium text-neutral-600">
-                      Satisfaction
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-primary shadow-2xs">
-                    <FiUsers className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-xs font-extrabold text-brand-navy">
-                      Trained &amp;
-                    </p>
-                    <p className="text-[11px] font-medium text-neutral-600">
-                      Verified Staff
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-primary shadow-2xs">
-                    <FiClock className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-xs font-extrabold text-brand-navy">
-                      24/7
-                    </p>
-                    <p className="text-[11px] font-medium text-neutral-600">
-                      Support
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-primary shadow-2xs">
-                    <FaLeaf className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-xs font-extrabold text-brand-navy">
-                      Eco-Friendly
-                    </p>
-                    <p className="text-[11px] font-medium text-neutral-600">
-                      Cleaning
-                    </p>
-                  </div>
+              {/* Interactive Service Selector Pills */}
+              <div className="mt-5">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                  Quick Select Service for Instant Quote:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {QUICK_CHIPS.map((chip) => (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      onClick={() => openModalWithService(chip.service)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-brand-navy shadow-2xs transition-all hover:border-brand-primary hover:bg-brand-light hover:text-brand-primary"
+                    >
+                      <FiCheckCircle
+                        className="h-3.5 w-3.5 text-brand-primary"
+                        aria-hidden="true"
+                      />
+                      <span>{chip.label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* CTA Buttons Row */}
+              {/* Primary CTA Row */}
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setErrorMsg(null);
-                    setIsModalOpen(true);
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand-primary px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-brand-dark sm:px-7 sm:py-3.5"
+                  onClick={() => openModalWithService()}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand-primary px-6 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-brand-dark"
                 >
-                  <span>Get a Free Quote</span>
+                  <span>Get Free Quote</span>
                   <FiArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
 
                 <a
                   href={`tel:+${SITE.phoneRaw}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-sm font-bold text-brand-navy shadow-xs transition-colors hover:border-brand-navy hover:bg-brand-navy hover:text-white sm:px-6 sm:py-3"
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-navy px-5 py-3.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-brand-navy-dark"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-light text-brand-primary">
-                    <FiPhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
+                  <FiPhoneCall className="h-4 w-4 text-brand-primary" aria-hidden="true" />
                   <span>Call {SITE.phone}</span>
                 </a>
 
@@ -284,50 +223,98 @@ export default function HeroWithForm() {
                   href={SITE.whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="WhatsApp 24housekeeping for an instant quote"
-                  className="inline-flex items-center justify-center rounded-full border border-neutral-200 bg-white p-3 text-brand-primary shadow-xs transition-colors hover:border-brand-primary hover:bg-brand-light sm:p-3.5"
+                  aria-label="Chat on WhatsApp for housekeeping quote"
+                  className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-3.5 text-sm font-bold text-brand-navy transition-colors hover:border-brand-primary hover:bg-brand-light hover:text-brand-primary"
                 >
-                  <FaWhatsapp className="h-5 w-5" aria-hidden="true" />
+                  <FaWhatsapp
+                    className="h-4 w-4 text-brand-primary"
+                    aria-hidden="true"
+                  />
+                  <span>WhatsApp</span>
                 </a>
               </div>
 
-              {/* Subtle Reassurance Micro-Line */}
-              <p className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-neutral-500">
-                <span>✓ 15-min supervisor callback</span>
-                <span aria-hidden="true">•</span>
-                <span>✓ Commercial machines included</span>
-                <span aria-hidden="true">•</span>
-                <span>✓ 100% on-spot re-clean guarantee</span>
-              </p>
-            </div>
-          </div>
+              {/* Compact 4-Badge Trust Strip */}
+              <div className="mt-6 grid grid-cols-2 gap-2.5 border-t border-neutral-200 pt-5 sm:grid-cols-4">
+                <div className="flex items-center gap-2 rounded-xl border border-neutral-200/80 bg-white p-2.5">
+                  <FiShield
+                    className="h-4 w-4 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11px] font-bold leading-tight text-brand-navy">
+                    100% Re-Clean Guarantee
+                  </span>
+                </div>
 
-          {/* MOBILE: Crisp Image Card Focused on Specialist, Logo & Spray */}
-          <div className="mx-4 mb-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-md lg:hidden">
-            <div className="relative aspect-[4/3] w-full sm:aspect-[16/10]">
-              <Image
-                src="/banner.png"
-                alt="24housekeeping professional home deep cleaning and corporate housekeeping team in Mumbai"
-                fill
-                priority
-                unoptimized
-                sizes="100vw"
-                className="object-cover object-[82%_top]"
-              />
+                <div className="flex items-center gap-2 rounded-xl border border-neutral-200/80 bg-white p-2.5">
+                  <FiUsers
+                    className="h-4 w-4 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11px] font-bold leading-tight text-brand-navy">
+                    Police-Verified Crew
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 rounded-xl border border-neutral-200/80 bg-white p-2.5">
+                  <FaLeaf
+                    className="h-4 w-4 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11px] font-bold leading-tight text-brand-navy">
+                    Eco-Safe Chemicals
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 rounded-xl border border-neutral-200/80 bg-white p-2.5">
+                  <FiClock
+                    className="h-4 w-4 shrink-0 text-brand-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11px] font-bold leading-tight text-brand-navy">
+                    15-Min Callback
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center justify-center gap-1.5 border-t border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-bold text-brand-navy">
-              <FiMapPin
-                className="h-3.5 w-3.5 text-brand-primary"
-                aria-hidden="true"
-              />
-              <span>Serving Mumbai • Thane • Navi Mumbai • Pune</span>
+
+            {/* RIGHT COLUMN: Framed Sharp Banner Showcase */}
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white p-2.5 shadow-xl">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-neutral-100">
+                  <Image
+                    src="/banner.png"
+                    alt="24housekeeping specialist cleaning and sanitizing surface with spray and microfiber cloth in Mumbai"
+                    fill
+                    priority
+                    unoptimized
+                    fetchPriority="high"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover object-[80%_center]"
+                  />
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-neutral-50 px-4 py-2.5 text-xs">
+                  <span className="font-bold text-brand-navy">
+                    Same-Day &amp; Weekend Slots Available
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openModalWithService()}
+                    className="inline-flex cursor-pointer items-center gap-1 font-extrabold text-brand-primary hover:underline"
+                  >
+                    <span>Book Inspection</span>
+                    <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Clean Trust Stats Strip Below Hero */}
-        <div className="border-t border-neutral-200 bg-neutral-50">
-          <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-5 sm:grid-cols-4 sm:divide-x sm:divide-neutral-200">
+        {/* Bottom Stats Bar */}
+        <div className="border-t border-neutral-200 bg-white">
+          <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-5 sm:grid-cols-4 sm:divide-x sm:divide-neutral-200 sm:px-6">
             {HOME_STATS.map((stat) => (
               <div key={stat.label} className="text-center">
                 <dd className="text-xl font-extrabold text-brand-navy sm:text-2xl">
@@ -348,15 +335,13 @@ export default function HeroWithForm() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="quote-modal-title"
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+          className="fixed inset-0 z-[9999] flex items-end justify-center p-3 sm:items-center sm:p-4"
         >
-          {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-neutral-950/60 backdrop-blur-xs"
             onClick={() => setIsModalOpen(false)}
           />
 
-          {/* Modal Card */}
           <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl">
             <div className="flex items-start justify-between gap-3 bg-brand-navy px-6 py-4 text-white">
               <div>
@@ -371,7 +356,8 @@ export default function HeroWithForm() {
                   Get a Free Cleaning Quote
                 </h2>
                 <p className="text-xs text-neutral-300">
-                  Instant transparent estimate for homes &amp; offices.
+                  Instant transparent estimate for homes &amp; offices across
+                  Mumbai, Thane, Navi Mumbai &amp; Pune.
                 </p>
               </div>
 
@@ -385,7 +371,7 @@ export default function HeroWithForm() {
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="p-5 sm:p-6">
               {submitted ? (
                 <div
                   role="status"
@@ -400,7 +386,7 @@ export default function HeroWithForm() {
                   </p>
                   <p className="text-xs leading-relaxed text-neutral-700">
                     Our supervisor will call you within 15 minutes with your
-                    exact estimate.
+                    tailored estimate.
                   </p>
                   <button
                     type="button"
@@ -472,23 +458,15 @@ export default function HeroWithForm() {
                       <select
                         id="modal-service"
                         name="service"
+                        value={selectedService}
+                        onChange={(e) => setSelectedService(e.target.value)}
                         className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                       >
-                        <option value="Home Deep Cleaning">
-                          Home Deep Cleaning
-                        </option>
-                        <option value="Corporate Housekeeping">
-                          Corporate Housekeeping
-                        </option>
-                        <option value="Sofa & Carpet Cleaning">
-                          Sofa &amp; Carpet Cleaning
-                        </option>
-                        <option value="Kitchen & Bathroom Cleaning">
-                          Kitchen &amp; Bathroom
-                        </option>
-                        <option value="Move-In / Move-Out Cleaning">
-                          Move-In / Move-Out
-                        </option>
+                        {SERVICE_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
