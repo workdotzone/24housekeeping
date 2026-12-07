@@ -276,6 +276,188 @@ export const LOCATIONS_DATA: LocationItem[] = [
   },
 ];
 
+const AREA_GROUPS = [
+  {
+    region: "Mumbai Western Suburbs",
+    context:
+      "Homes and workspaces across Mumbai's western suburbs can have different floor finishes, access needs, and cleaning scopes.",
+    slugs: [
+      "andheri",
+      "bandra",
+      "borivali",
+      "dahisar",
+      "goregaon",
+      "jogeshwari",
+      "juhu",
+      "kandivali",
+      "khar",
+      "malad",
+      "santacruz",
+      "vile-parle",
+    ],
+  },
+  {
+    region: "South and Central Mumbai",
+    context:
+      "South and Central Mumbai include a mix of apartments, older buildings, offices, and shared residential spaces.",
+    slugs: [
+      "bhandup",
+      "byculla",
+      "chembur",
+      "churchgate",
+      "colaba",
+      "dadar",
+      "ghatkopar",
+      "govandi",
+      "grant-road",
+      "kanjurmarg",
+      "kurla",
+      "lower-parel",
+      "mahalaxmi",
+      "mahim",
+      "malabar-hill",
+      "marine-lines",
+      "matunga",
+      "mulund",
+      "mumbai-central",
+      "parel",
+      "prabhadevi",
+      "powai",
+      "sion",
+      "vidyavihar",
+      "vikhroli",
+      "wadala-east",
+      "worli",
+    ],
+  },
+  {
+    region: "Mira-Bhayandar and Vasai-Virar",
+    context:
+      "Residential societies, apartments, and local businesses across this western MMR corridor have varied cleaning requirements.",
+    slugs: [
+      "bhayandar",
+      "mira-road",
+      "naigaon",
+      "nalasopara",
+      "vasai",
+      "virar",
+    ],
+  },
+  {
+    region: "Thane and Kalyan-Dombivli",
+    context:
+      "This wider Thane district area includes apartments, housing societies, and commercial premises with varied service needs.",
+    slugs: [
+      "ambernath",
+      "badlapur",
+      "bhiwandi",
+      "dombivli",
+      "kalwa",
+      "kalyan",
+      "mumbra",
+      "thane",
+      "ulhasnagar",
+    ],
+  },
+  {
+    region: "Navi Mumbai",
+    context:
+      "Navi Mumbai's residential societies, high-rise apartments, and office spaces need cleaning plans matched to the property and surfaces.",
+    slugs: [
+      "airoli",
+      "belapur",
+      "ghansoli",
+      "kalamboli",
+      "kamothe",
+      "kharghar",
+      "kopar-khairane",
+      "nerul",
+      "navi-mumbai",
+      "panvel",
+      "sanpada",
+      "seawoods",
+      "ulwe",
+      "vashi",
+    ],
+  },
+  {
+    region: "Pune Metropolitan Region",
+    context:
+      "Pune-area apartments, independent homes, and offices call for a cleaning scope suited to the property and requested service.",
+    slugs: [
+      "aundh",
+      "baner",
+      "hadapsar",
+      "hinjewadi",
+      "kharadi",
+      "kothrud",
+      "pimpri-chinchwad",
+      "pune",
+    ],
+  },
+] as const;
+
+const AREA_NAME_OVERRIDES: Record<string, string> = {
+  "kopar-khairane": "Kopar Khairane",
+  "lower-parel": "Lower Parel",
+  "malabar-hill": "Malabar Hill",
+  "marine-lines": "Marine Lines",
+  "mira-road": "Mira Road",
+  "mumbai-central": "Mumbai Central",
+  "navi-mumbai": "Navi Mumbai",
+  "pimpri-chinchwad": "Pimpri-Chinchwad",
+  "vile-parle": "Vile Parle",
+  "wadala-east": "Wadala East",
+};
+
+function getAreaName(slug: string): string {
+  return (
+    AREA_NAME_OVERRIDES[slug] ||
+    slug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
+  );
+}
+
+const ADDITIONAL_LOCATIONS: LocationItem[] = AREA_GROUPS.flatMap((group) =>
+  group.slugs.map((slug) => {
+    const name = getAreaName(slug);
+    const nearbyLocalities = group.slugs
+      .filter((nearbySlug) => nearbySlug !== slug)
+      .slice(0, 5)
+      .map(getAreaName);
+
+    return {
+      slug,
+      name,
+      region: group.region,
+      responseTime: "Availability confirmed at booking",
+      metaTitle: `Housekeeping & Deep Cleaning in ${name} | 24housekeeping`,
+      metaDescription: `Book home deep cleaning, sofa cleaning, kitchen and bathroom cleaning in ${name}. Confirm service scope, appointment availability and quote for your address.`,
+      heroSummary: `Arrange home deep cleaning, sofa and carpet care, kitchen and bathroom cleaning, or office housekeeping in ${name}. Share your address and requirements to confirm the right service and appointment.`,
+      localInsight: `${group.context} For ${name}, tell us the property type and whether you need home deep cleaning, sofa or carpet care, kitchen or bathroom cleaning, or office housekeeping. We confirm the service scope, available appointment, and quote for your address before booking.`,
+      nearbyLocalities,
+      faqs: [
+        {
+          question: `What cleaning services can I book in ${name}?`,
+          answer: `You can ask about home deep cleaning, sofa and carpet cleaning, kitchen and bathroom cleaning, and office housekeeping in ${name}. The exact scope depends on the property and service selected.`,
+        },
+        {
+          question: `How do I confirm a cleaning appointment in ${name}?`,
+          answer: `Share your address, property type, and requested service with 24housekeeping. The team will confirm appointment availability, the agreed scope, and the quote before you book.`,
+        },
+      ],
+    };
+  })
+);
+
+export const ALL_LOCATIONS_DATA: LocationItem[] = Array.from(
+  new Map(
+    [...ADDITIONAL_LOCATIONS, ...LOCATIONS_DATA].map((location) => [
+      location.slug,
+      location,
+    ])
+  ).values()
+);
+
 export function getLocationBySlug(slug: string): LocationItem | undefined {
-  return LOCATIONS_DATA.find((loc) => loc.slug === slug);
+  return ALL_LOCATIONS_DATA.find((loc) => loc.slug === slug);
 }

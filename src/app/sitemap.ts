@@ -3,15 +3,22 @@ import { SITE } from "@/config/site";
 import { connectMongo } from "@/lib/mongodb";
 import ServiceItem from "@/models/ServiceItem";
 import LocationItem from "@/models/LocationItem";
+import { ALL_LOCATIONS_DATA } from "@/data/locationsData";
+import { SERVICES_DATA } from "@/data/servicesData";
 
 export const dynamic = "force-dynamic";
 
-function cleanSlug(raw: string, prefix: string): string {
-  return String(raw || "")
+function cleanSlug(
+  raw: string,
+  prefix: "services" | "locations"
+): string | null {
+  const slug = String(raw || "")
     .trim()
     .toLowerCase()
     .replace(new RegExp(`^/?${prefix}/`), "")
     .replace(/^\/+|\/+$/g, "");
+
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : null;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -70,6 +77,41 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const serviceRoutesByUrl = new Map<
+    string,
+    MetadataRoute.Sitemap[number]
+  >();
+  const locationRoutesByUrl = new Map<
+    string,
+    MetadataRoute.Sitemap[number]
+  >();
+
+  for (const service of SERVICES_DATA) {
+    const slug = cleanSlug(service.slug, "services");
+    if (!slug) continue;
+
+    const url = `${baseUrl}/services/${slug}`;
+    serviceRoutesByUrl.set(url, {
+      url,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    });
+  }
+
+  for (const location of ALL_LOCATIONS_DATA) {
+    const slug = cleanSlug(location.slug, "locations");
+    if (!slug) continue;
+
+    const url = `${baseUrl}/locations/${slug}`;
+    locationRoutesByUrl.set(url, {
+      url,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    });
+  }
+
   try {
     await connectMongo();
 
@@ -85,36 +127,39 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]);
 
     // 2. Dynamic Service Pages (/services/[slug])
-    const serviceRoutes: MetadataRoute.Sitemap = services
-      .map((s) => {
-        const slug = cleanSlug(s.slug, "services");
-        if (!slug) return null;
-        return {
-          url: `${baseUrl}/services/${slug}`,
-          lastModified: s.updatedAt ? new Date(s.updatedAt) : now,
-          changeFrequency: "weekly" as const,
-          priority: 0.9,
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
+    for (const service of services) {
+      const slug = cleanSlug(service.slug, "services");
+      if (!slug) continue;
+
+      const url = `${baseUrl}/services/${slug}`;
+      serviceRoutesByUrl.set(url, {
+        url,
+        lastModified: service.updatedAt ? new Date(service.updatedAt) : now,
+        changeFrequency: "weekly",
+        priority: 0.9,
+      });
+    }
 
     // 3. Dynamic Location Pages (/locations/[city])
-    const locationRoutes: MetadataRoute.Sitemap = locations
-      .map((l) => {
-        const slug = cleanSlug(l.slug, "locations");
-        if (!slug) return null;
-        return {
-          url: `${baseUrl}/locations/${slug}`,
-          lastModified: l.updatedAt ? new Date(l.updatedAt) : now,
-          changeFrequency: "weekly" as const,
-          priority: 0.9,
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
+    for (const location of locations) {
+      const slug = cleanSlug(location.slug, "locations");
+      if (!slug) continue;
 
-    return [...staticRoutes, ...serviceRoutes, ...locationRoutes];
+      const url = `${baseUrl}/locations/${slug}`;
+      locationRoutesByUrl.set(url, {
+        url,
+        lastModified: location.updatedAt ? new Date(location.updatedAt) : now,
+        changeFrequency: "weekly",
+        priority: 0.9,
+      });
+    }
   } catch (error) {
     console.error("Sitemap generation error:", error);
-    return staticRoutes;
   }
+
+  return [
+    ...staticRoutes,
+    ...serviceRoutesByUrl.values(),
+    ...locationRoutesByUrl.values(),
+  ];
 }

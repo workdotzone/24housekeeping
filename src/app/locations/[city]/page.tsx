@@ -20,6 +20,7 @@ import LocationItem from "@/models/LocationItem";
 import ServiceItem from "@/models/ServiceItem";
 import { CLEANING_PROCESS } from "@/data/homeData";
 import { getScopedFaqs } from "@/lib/faqStore";
+import { getLocationBySlug } from "@/data/locationsData";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,9 @@ function normalizeServiceSlug(raw: string): string {
 
 async function getLocationByCity(city: string) {
   const cleanSlug = normalizeLocationSlug(city);
+  const sourceLocation = getLocationBySlug(cleanSlug);
+  if (sourceLocation) return sourceLocation;
+
   await connectMongo();
   return LocationItem.findOne({
     isActive: true,
@@ -105,24 +109,30 @@ export default async function LocationDetailPage({ params }: PageProps) {
   const fallbackFaqs = [
     {
       question: `How fast can ${SITE.name} send a cleaning team in ${location.name}?`,
-      answer: `Our local ${location.name} hub offers ${location.responseTime || "same-day dispatch"}. Scheduled bookings arrive strictly on time, and urgent slots are accommodated based on availability.`,
+      answer: `Appointment times in ${location.name} depend on the requested service and current team availability. We confirm an available slot before you book.`,
     },
     {
       question: `Do you charge any extra travel fee for ${location.name}?`,
-      answer: `No. Because we have a dedicated in-house crew stationed around ${location.name}, there are zero extra travel or conveyance charges.`,
+      answer: `Any applicable travel charge is included in the quote for your address before you confirm the booking.`,
     },
     {
       question: `What cleaning equipment do your teams bring to ${location.name} homes?`,
       answer:
-        "Our crew arrives fully equipped with commercial single-disc floor scrubbers, wet-and-dry HEPA vacuums, steam sanitizers, microfiber kits, and pH-neutral eco-safe chemicals.",
+        "Equipment and cleaning products are selected for the requested service and surface types. Share any special materials or sensitivities when requesting your quote.",
     },
     {
       question: `Do you provide monthly office or society housekeeping AMC in ${location.name}?`,
-      answer: `Yes, we provide uniformed, police-verified housekeeping staff and monthly AMC packages for corporate offices, clinics, showrooms, and housing societies in and around ${location.name}.`,
+      answer: `Contact us with your property type, staffing needs, and schedule. We will confirm the available housekeeping options and terms for ${location.name}.`,
     },
   ];
 
-  const activeFaqs = dbLocationFaqs.length > 0 ? dbLocationFaqs : fallbackFaqs;
+  const sourceFaqs = getLocationBySlug(cleanSlug)?.faqs || [];
+  const faqs =
+    dbLocationFaqs.length > 0
+      ? dbLocationFaqs
+      : sourceFaqs.length > 0
+        ? sourceFaqs
+        : fallbackFaqs;
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -181,7 +191,7 @@ export default async function LocationDetailPage({ params }: PageProps) {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: activeFaqs.map((faq) => ({
+    mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
       acceptedAnswer: { "@type": "Answer", text: faq.answer },
@@ -268,7 +278,7 @@ export default async function LocationDetailPage({ params }: PageProps) {
                     className="h-4 w-4 text-brand-primary"
                     aria-hidden="true"
                   />
-                  <span>Zero extra travel fee</span>
+                  <span>Quote confirmed before booking</span>
                 </li>
                 <li className="inline-flex items-center gap-1.5">
                   <FiCheckCircle
@@ -469,7 +479,7 @@ export default async function LocationDetailPage({ params }: PageProps) {
             </div>
 
             <div className="mt-5 space-y-3">
-              {activeFaqs.map((faq, idx) => (
+              {faqs.map((faq, idx) => (
                 <details
                   key={faq.question}
                   className="group rounded-2xl border border-neutral-200 border-l-4 border-l-neutral-300 bg-neutral-50/40 p-5 transition-all open:border-l-brand-primary open:bg-white open:shadow-md"

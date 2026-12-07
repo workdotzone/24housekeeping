@@ -12,6 +12,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { connectMongo } from "@/lib/mongodb";
 import ServiceItem from "@/models/ServiceItem";
+import { getServiceCatalog } from "@/lib/serviceCatalog";
 
 const PROTOCOL_GUARANTEES = [
   {
@@ -35,19 +36,9 @@ export default async function ServicesAndPricing() {
   await connectMongo();
   const dbServices = await ServiceItem.find({ isActive: true })
     .sort({ order: 1, createdAt: -1 })
-    .limit(6)
     .lean();
 
-  const services = dbServices.map((s) => ({
-    id: String(s._id),
-    slug: s.slug.startsWith("/services/") ? s.slug : `/services/${s.slug}`,
-    title: s.title,
-    category: s.category || "Residential",
-    summary: s.summary,
-    image: s.image || "/service1.png",
-    imageAlt: s.imageAlt || `${s.title} by ${SITE.name} in Mumbai`,
-    highlights: Array.isArray(s.highlights) ? s.highlights : [],
-  }));
+  const services = getServiceCatalog(dbServices, 10);
 
   const featuredService = services[0] || null;
   const remainingServices = services.slice(1);

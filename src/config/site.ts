@@ -89,15 +89,15 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Full Home Deep Cleaning", href: "/services/home-deep-cleaning" },
       {
         label: "Corporate & Office Housekeeping",
-        href: "/services/corporate-office-housekeeping",
+        href: "/services/corporate-housekeeping",
       },
       {
         label: "Sofa & Carpet Shampooing",
-        href: "/services/sofa-carpet-shampooing",
+        href: "/services/sofa-carpet-cleaning",
       },
       {
         label: "Kitchen & Chimney Cleaning",
-        href: "/services/kitchen-chimney-cleaning",
+        href: "/services/kitchen-deep-cleaning",
       },
       {
         label: "Bathroom Descaling & Sanitization",
@@ -105,7 +105,7 @@ export const NAV_ITEMS: NavItem[] = [
       },
       {
         label: "Move-In / Move-Out Cleaning",
-        href: "/services/move-in-move-out-cleaning",
+        href: "/services/move-in-out-cleaning",
       },
       {
         label: "Post-Renovation Cleanup",

@@ -18,6 +18,7 @@ import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { connectMongo } from "@/lib/mongodb";
 import LocationItem from "@/models/LocationItem";
 import { getScopedFaqs } from "@/lib/faqStore";
+import { ALL_LOCATIONS_DATA } from "@/data/locationsData";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     title:
       "Housekeeping & Deep Cleaning Service Areas | 24housekeeping Mumbai & Pune",
     description:
-      "Hyper-local, police-verified cleaning crews stationed across Mumbai, Thane, Navi Mumbai & Pune for same-day deep cleaning with zero extra travel charges.",
+      "Explore 24housekeeping cleaning service areas across Mumbai, Thane, Navi Mumbai, Pune, and nearby communities. Confirm service scope, appointment availability, and quote for your address.",
     url: `${SITE.domain}/locations`,
     type: "website",
   },
@@ -45,8 +46,8 @@ const DISPATCH_PILLARS = [
   },
   {
     icon: FiShield,
-    title: "Zero Extra Travel Charges",
-    desc: "Standard transparent service estimates with commercial scrubbers, HEPA vacuums, and eco-safe chemicals carried directly to your doorstep.",
+    title: "Clear Quotes Before Booking",
+    desc: "Confirm the service scope, appointment availability, and any travel charges for your address before you book.",
   },
   {
     icon: FiUsers,
@@ -97,12 +98,12 @@ const FALLBACK_LOCATION_FAQS = [
   {
     question:
       "Do you charge extra conveyance fees for Thane, Navi Mumbai, or Pune?",
-    answer: `No. Because ${SITE.name} operates dedicated local crew hubs across Mumbai, Thane, Navi Mumbai, and Pune, there are zero hidden travel or conveyance surcharges within our active service zones.`,
+    answer: `Any applicable travel charge is shown in your quote before you confirm a booking with ${SITE.name}.`,
   },
   {
     question: "How quickly can a cleaning team reach my locality?",
     answer:
-      "Scheduled bookings arrive strictly within your chosen time slot. For urgent same-day requests, our nearest local hub can typically dispatch a team within 60 to 120 minutes depending on availability.",
+      "Appointment times depend on the requested service and current team availability. Contact us with your address and preferred time to confirm a slot.",
   },
   {
     question: "Do your teams bring all machines and chemicals to my address?",
@@ -131,17 +132,39 @@ export default async function LocationsPage() {
     getScopedFaqs({ scope: "location", slug: "all" }),
   ]);
 
-  const locations = rawLocations.map((loc) => ({
-    id: String(loc._id),
-    slug: normalizeLocationSlug(loc.slug),
-    name: loc.name,
-    region: loc.region || "Mumbai MMR",
-    responseTime: loc.responseTime || "Same-Day Dispatch",
-    heroSummary: loc.heroSummary || "",
-    nearbyLocalities: Array.isArray(loc.nearbyLocalities)
-      ? loc.nearbyLocalities
-      : [],
-  }));
+  const locationsBySlug = new Map(
+    ALL_LOCATIONS_DATA.map((location) => [
+      location.slug,
+      {
+        id: location.slug,
+        slug: location.slug,
+        name: location.name,
+        region: location.region,
+        responseTime: location.responseTime,
+        heroSummary: location.heroSummary,
+        nearbyLocalities: location.nearbyLocalities,
+      },
+    ])
+  );
+
+  for (const location of rawLocations) {
+    const slug = normalizeLocationSlug(location.slug);
+    if (locationsBySlug.has(slug)) continue;
+
+    locationsBySlug.set(slug, {
+      id: String(location._id),
+      slug,
+      name: location.name,
+      region: location.region || "Mumbai MMR",
+      responseTime: location.responseTime || "Same-Day Dispatch",
+      heroSummary: location.heroSummary || "",
+      nearbyLocalities: Array.isArray(location.nearbyLocalities)
+        ? location.nearbyLocalities
+        : [],
+    });
+  }
+
+  const locations = Array.from(locationsBySlug.values());
 
   const activeFaqs =
     dbLocationFaqs.length > 0 ? dbLocationFaqs : FALLBACK_LOCATION_FAQS;
@@ -335,14 +358,13 @@ export default async function LocationsPage() {
             How quickly can {SITE.name} dispatch a cleaning crew to my locality?
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-neutral-700 sm:text-base">
-            We operate localized housekeeping hubs across{" "}
+            We offer housekeeping and cleaning services across{" "}
             <strong>
               South Mumbai, Western &amp; Central Suburbs, Thane, Navi Mumbai,
               and Pune
             </strong>
-            . Scheduled bookings arrive strictly on time, while urgent same-day
-            deep cleaning slots are dispatched within 60–120 minutes with zero
-            extra travel charges.
+            . Share your address and preferred service so we can confirm the
+            available appointment, scope, and quote before you book.
           </p>
         </div>
       </section>

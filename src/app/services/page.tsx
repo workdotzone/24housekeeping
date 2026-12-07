@@ -21,6 +21,7 @@ import { FaWhatsapp, FaLeaf } from "react-icons/fa";
 import { LOCAL_BUSINESS_DETAILS, SITE } from "@/config/site";
 import { connectMongo } from "@/lib/mongodb";
 import ServiceItem from "@/models/ServiceItem";
+import { getServiceCatalog } from "@/lib/serviceCatalog";
 import {
   HOME_STATS,
   SECTORS_SERVED,
@@ -117,16 +118,7 @@ export default async function ServicesPage() {
     }),
   ]);
 
-  const services = dbServices.map((s) => ({
-    id: String(s._id),
-    slug: s.slug.startsWith("/services/") ? s.slug : `/services/${s.slug}`,
-    title: s.title,
-    category: s.category || "Residential",
-    summary: s.summary,
-    image: s.image || "/service1.png",
-    imageAlt: s.imageAlt || `${s.title} by ${SITE.name} in Mumbai`,
-    highlights: Array.isArray(s.highlights) ? s.highlights : [],
-  }));
+  const services = getServiceCatalog(dbServices);
 
   const featuredService = services[0] || null;
   const remainingServices = services.slice(1);

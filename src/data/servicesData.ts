@@ -13,6 +13,7 @@ export interface ServiceItem {
   slug: string;
   title: string;
   shortTitle: string;
+  category?: string;
   startingPrice: string;
   metaTitle: string;
   metaDescription: string;
@@ -29,6 +30,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     slug: "home-deep-cleaning",
     title: "Home Deep Cleaning Services in Mumbai",
     shortTitle: "Home Deep Cleaning",
+    category: "Residential",
     startingPrice: "₹2,499",
     metaTitle: "Home Deep Cleaning Services in Mumbai | Starts ₹2,499",
     metaDescription:
@@ -73,6 +75,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     slug: "corporate-housekeeping",
     title: "Corporate Housekeeping & Office Cleaning in Mumbai",
     shortTitle: "Corporate Housekeeping",
+    category: "Commercial",
     startingPrice: "Custom AMC",
     metaTitle: "Corporate Housekeeping Services in Mumbai | Office AMC",
     metaDescription:
@@ -113,6 +116,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     slug: "sofa-carpet-cleaning",
     title: "Sofa & Carpet Cleaning Services in Mumbai",
     shortTitle: "Sofa & Carpet Cleaning",
+    category: "Upholstery",
     startingPrice: "₹799",
     metaTitle: "Sofa & Carpet Cleaning in Mumbai | Shampooing & Vacuuming",
     metaDescription:
@@ -147,6 +151,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     slug: "kitchen-bathroom-cleaning",
     title: "Kitchen & Bathroom Deep Cleaning in Mumbai",
     shortTitle: "Kitchen & Bathroom Cleaning",
+    category: "Kitchen & Bathroom",
     startingPrice: "₹1,199",
     metaTitle: "Kitchen & Bathroom Deep Cleaning in Mumbai | Starts ₹1,199",
     metaDescription:
@@ -182,6 +187,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     slug: "move-in-out-cleaning",
     title: "Move-In & Move-Out Cleaning Services in Mumbai",
     shortTitle: "Move-In / Move-Out Cleaning",
+    category: "Relocation",
     startingPrice: "₹2,999",
     metaTitle: "Move-In & Move-Out Cleaning in Mumbai | Empty Flat Cleaning",
     metaDescription:
@@ -212,7 +218,235 @@ export const SERVICES_DATA: ServiceItem[] = [
       },
     ],
   },
+  {
+    slug: "kitchen-deep-cleaning",
+    title: "Kitchen Deep Cleaning Services in Mumbai",
+    shortTitle: "Kitchen Deep Cleaning",
+    category: "Kitchen Care",
+    startingPrice: "Request a quote",
+    metaTitle: "Kitchen Deep Cleaning in Mumbai | 24housekeeping",
+    metaDescription:
+      "Book kitchen deep cleaning in Mumbai, Thane, Navi Mumbai, or Pune. Request cabinet, tile, hob, sink, and chimney-exterior cleaning.",
+    heroSummary:
+      "Detailed cleaning for kitchen counters, cabinet exteriors, backsplash tiles, sinks, hobs, and accessible chimney surfaces.",
+    quickAnswer:
+      "Kitchen deep cleaning focuses on grease and everyday buildup on accessible surfaces. The exact scope depends on the kitchen layout, materials, and requested add-ons; internal appliance disassembly is excluded unless agreed in advance.",
+    inclusions: [
+      "Degreasing of accessible cabinet exteriors and backsplash tiles",
+      "Cleaning of countertop, sink, and tap surfaces",
+      "Hob and accessible chimney exterior cleaning",
+      "Floor cleaning and final surface wipe-down",
+    ],
+    exclusions: [
+      "Chimney motor or appliance disassembly",
+      "Cleaning inside locked storage or handling personal utensils",
+      "Permanent stains or damage requiring repair",
+    ],
+    pricing: [
+      { option: "Kitchen deep cleaning", duration: "Depends on kitchen size", price: "Request a quote" },
+    ],
+    faqs: [
+      {
+        question: "Does kitchen deep cleaning include chimney servicing?",
+        answer:
+          "It covers agreed accessible exterior surfaces and filters. Motor repair or internal chimney servicing is not included.",
+      },
+      {
+        question: "Can the cleaning team work around modular cabinets?",
+        answer:
+          "Yes. Share the cabinet and countertop materials when booking so the cleaning approach can be confirmed for those surfaces.",
+      },
+    ],
+  },
+  {
+    slug: "bathroom-descaling-sanitization",
+    title: "Bathroom Descaling & Sanitization in Mumbai",
+    shortTitle: "Bathroom Deep Cleaning",
+    category: "Bathroom Care",
+    startingPrice: "Request a quote",
+    metaTitle: "Bathroom Deep Cleaning & Descaling in Mumbai | 24housekeeping",
+    metaDescription:
+      "Request bathroom tile, grout, fixture, and glass cleaning in Mumbai, Thane, Navi Mumbai, or Pune. Confirm surface-safe scope before booking.",
+    heroSummary:
+      "Targeted cleaning for bathroom tiles, grout, shower glass, washbasins, taps, and other agreed surfaces.",
+    quickAnswer:
+      "Bathroom deep cleaning addresses soap residue and surface buildup on agreed tiles, fixtures, and glass. The team confirms material compatibility and scope before work begins; restoration of etched or permanently damaged finishes is excluded.",
+    inclusions: [
+      "Cleaning of accessible tiles, grout, and floor surfaces",
+      "Washbasin, toilet exterior, taps, and mirror cleaning",
+      "Shower glass cleaning where applicable",
+      "Final rinse and surface wipe-down",
+    ],
+    exclusions: [
+      "Repair of damaged grout, plumbing, or fixtures",
+      "Removal of permanent etching or chemical damage",
+      "Cleaning inside sealed or inaccessible areas",
+    ],
+    pricing: [
+      { option: "Bathroom deep cleaning", duration: "Depends on bathroom size", price: "Request a quote" },
+    ],
+    faqs: [
+      {
+        question: "Are bathroom descaling products safe for every surface?",
+        answer:
+          "Surface compatibility varies. Tell us about natural stone, coated glass, or delicate fittings so the method can be confirmed before cleaning.",
+      },
+    ],
+  },
+  {
+    slug: "post-renovation-cleaning",
+    title: "Post-Renovation Cleaning Services in Mumbai",
+    shortTitle: "Post-Renovation Cleaning",
+    category: "After-Work Cleaning",
+    startingPrice: "Request a quote",
+    metaTitle: "Post-Renovation Cleaning in Mumbai | 24housekeeping",
+    metaDescription:
+      "Arrange post-renovation cleaning for homes and offices in Mumbai, Thane, Navi Mumbai, or Pune. Scope is confirmed from the site condition.",
+    heroSummary:
+      "A staged clean for settled renovation dust and accessible residue after interior work, based on the property condition and finish materials.",
+    quickAnswer:
+      "Post-renovation cleaning removes settled dust and agreed surface residue after building work. The team reviews the site condition first; bulk construction debris, hazardous waste, and repair work require separate arrangements.",
+    inclusions: [
+      "Dust removal from accessible ledges and surfaces",
+      "Vacuuming and floor cleaning suited to the floor finish",
+      "Cleaning of accessible windows and interior glass",
+      "Kitchen and bathroom surface cleaning by prior agreement",
+    ],
+    exclusions: [
+      "Bulk rubble, construction waste, or hazardous-material removal",
+      "Scraping that could damage paint, glass, or delicate finishes",
+      "Repair or restoration work",
+    ],
+    pricing: [
+      { option: "Post-renovation cleaning", duration: "Depends on site condition", price: "Request a quote" },
+    ],
+    faqs: [
+      {
+        question: "When should I book post-renovation cleaning?",
+        answer:
+          "Book after dusty work is complete and the space is safe to enter. Share photos and the property size to confirm the scope and estimate.",
+      },
+    ],
+  },
+  {
+    slug: "marble-floor-polishing",
+    title: "Floor & Marble Polishing Services in Mumbai",
+    shortTitle: "Floor & Marble Care",
+    category: "Floor Care",
+    startingPrice: "Request a quote",
+    metaTitle: "Floor & Marble Polishing in Mumbai | 24housekeeping",
+    metaDescription:
+      "Ask about floor cleaning and marble polishing in Mumbai, Thane, Navi Mumbai, or Pune. Treatment is selected after checking the stone and finish.",
+    heroSummary:
+      "Floor-care options for suitable marble and hard-floor surfaces, with the method chosen after reviewing the material and its condition.",
+    quickAnswer:
+      "Floor polishing requirements depend on the stone type, existing finish, and level of wear. We assess the surface before recommending routine cleaning, buffing, or a separately quoted restoration treatment.",
+    inclusions: [
+      "Surface and finish assessment before work",
+      "Routine cleaning using a compatible method",
+      "Buffing or polishing only when agreed in the quote",
+      "Care guidance for the treated floor",
+    ],
+    exclusions: [
+      "Guaranteed removal of deep scratches, etching, or permanent stains",
+      "Repair or replacement of damaged tiles",
+      "Polishing of surfaces not approved for the selected method",
+    ],
+    pricing: [
+      { option: "Floor-care assessment", duration: "Depends on area", price: "Request a quote" },
+    ],
+    faqs: [
+      {
+        question: "Can every floor be machine-polished?",
+        answer:
+          "No. The material and finish need to be checked first. We confirm an appropriate method and quote before starting.",
+      },
+    ],
+  },
+  {
+    slug: "mattress-curtain-cleaning",
+    title: "Mattress & Curtain Cleaning Services in Mumbai",
+    shortTitle: "Mattress & Curtain Cleaning",
+    category: "Fabric Care",
+    startingPrice: "Request a quote",
+    metaTitle: "Mattress & Curtain Cleaning in Mumbai | 24housekeeping",
+    metaDescription:
+      "Request mattress and curtain cleaning in Mumbai, Thane, Navi Mumbai, or Pune. Cleaning method depends on fabric, care instructions, and condition.",
+    heroSummary:
+      "Careful vacuuming and suitable fabric-cleaning options for mattresses and curtains, subject to material and care-label checks.",
+    quickAnswer:
+      "Mattress and curtain cleaning starts with checking the fabric, care instructions, stains, and access. The team confirms the suitable method and expected drying requirements before the appointment.",
+    inclusions: [
+      "Dry vacuuming of accessible fabric surfaces",
+      "Spot treatment where the fabric allows",
+      "Steam or wet treatment only when suitable and agreed",
+      "Care and drying guidance after service",
+    ],
+    exclusions: [
+      "Guarantees against permanent stains, dye transfer, or fabric damage",
+      "Curtain removal or rehanging unless agreed in advance",
+      "Repairs to fabric or mattress structure",
+    ],
+    pricing: [
+      { option: "Mattress or curtain cleaning", duration: "Depends on size and fabric", price: "Request a quote" },
+    ],
+    faqs: [
+      {
+        question: "Do curtains need to be removed before cleaning?",
+        answer:
+          "It depends on the fabric, access, and selected method. Confirm the curtain type and installation when requesting a quote.",
+      },
+    ],
+  },
+  {
+    slug: "water-tank-cleaning",
+    title: "Water Tank Cleaning Services in Mumbai",
+    shortTitle: "Water Tank Cleaning",
+    category: "Water Hygiene",
+    startingPrice: "Request a quote",
+    metaTitle: "Water Tank Cleaning in Mumbai | 24housekeeping",
+    metaDescription:
+      "Request overhead or underground water tank cleaning in Mumbai, Thane, Navi Mumbai, or Pune. Tank access, capacity, and scope are confirmed first.",
+    heroSummary:
+      "Cleaning options for accessible overhead and underground tanks, planned around tank capacity, access, and site safety.",
+    quickAnswer:
+      "Water tank cleaning is quoted after confirming tank type, size, access, and site conditions. The service scope and any water-supply interruption are discussed before scheduling.",
+    inclusions: [
+      "Pre-service review of tank access and capacity",
+      "Cleaning of agreed accessible tank surfaces",
+      "Removal of loosened sediment as specified in the quote",
+      "Clear handover of work completed",
+    ],
+    exclusions: [
+      "Tank repairs, waterproofing, or plumbing work",
+      "Cleaning where safe access cannot be arranged",
+      "Water-quality testing unless separately agreed",
+    ],
+    pricing: [
+      { option: "Water tank cleaning", duration: "Depends on capacity and access", price: "Request a quote" },
+    ],
+    faqs: [
+      {
+        question: "What details are needed for a water tank cleaning quote?",
+        answer:
+          "Share the tank type, approximate capacity, number of tanks, and access details. The team will confirm scope and appointment availability.",
+      },
+    ],
+  },
 ];
+
+export const HOME_SERVICE_PRIORITY = [
+  "home-deep-cleaning",
+  "kitchen-deep-cleaning",
+  "bathroom-descaling-sanitization",
+  "sofa-carpet-cleaning",
+  "move-in-out-cleaning",
+  "corporate-housekeeping",
+  "post-renovation-cleaning",
+  "marble-floor-polishing",
+  "mattress-curtain-cleaning",
+  "water-tank-cleaning",
+] as const;
 
 export function getServiceBySlug(slug: string): ServiceItem | undefined {
   return SERVICES_DATA.find((s) => s.slug === slug);

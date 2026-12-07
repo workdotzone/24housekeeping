@@ -90,7 +90,7 @@ async function resolveService(slug: string): Promise<ResolvedService | null> {
       slug: cleanSlug,
       title: existing.title,
       shortTitle: existing.shortTitle,
-      category: "Residential & Commercial",
+      category: existing.category || "Residential & Commercial",
       metaTitle: existing.metaTitle,
       metaDescription: existing.metaDescription,
       heroSummary: existing.heroSummary,
