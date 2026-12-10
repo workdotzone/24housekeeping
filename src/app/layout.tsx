@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -71,6 +72,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <meta
+          name="google-site-verification"
+          content="tusBpfkBnq5hUaCSOMN9TvBjQks_K2I1oBfGp7z2_GI"
+        />
+      </head>
       <body className={`${inter.className} bg-white text-slate-900 antialiased`}>
         <a
           href="#main-content"
