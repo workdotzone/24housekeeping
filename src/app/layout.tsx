@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   description:
     "Book trusted home deep cleaning and housekeeping in Mumbai, Thane, Navi Mumbai & Pune. Verified teams, transparent pricing, and 24/7 booking.",
   alternates: { canonical: "/" },
+  verification: {
+    google: "tusBpfkBnq5hUaCSOMN9TvBjQks_K2I1oBfGp7z2_GI",
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
